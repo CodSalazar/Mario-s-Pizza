@@ -444,9 +444,15 @@
                 </div>
 
                 <form onsubmit="sendReservationWhatsApp(event)" class="space-y-4">
-                    <div>
-                        <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Nombre completo</label>
-                        <input type="text" id="res-name" required placeholder="Ej: Camilo Gómez" class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Nombre completo</label>
+                            <input type="text" id="res-name" required placeholder="Ej: Camilo Gómez" class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                        </div>
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Celular</label>
+                            <input type="tel" id="res-phone" required inputmode="tel" placeholder="Ej: 300 123 4567" class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -495,9 +501,14 @@
                             <input type="text" id="ev-name" required placeholder="Tu nombre o empresa" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] placeholder-[#1A1412]/45 focus:outline-none focus:border-[#F20707] text-sm">
                         </div>
                         <div>
-                            <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Invitados aprox.</label>
-                            <input type="number" id="ev-guests" min="0" max="500" step="1" value="0" required placeholder="0" oninput="calculateEventQuote()" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] focus:outline-none focus:border-[#F20707] text-sm">
+                            <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Celular</label>
+                            <input type="tel" id="ev-phone" required inputmode="tel" placeholder="Ej: 300 123 4567" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] placeholder-[#1A1412]/45 focus:outline-none focus:border-[#F20707] text-sm">
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Invitados aprox.</label>
+                        <input type="number" id="ev-guests" min="0" max="500" step="1" value="0" required placeholder="0" oninput="calculateEventQuote()" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] focus:outline-none focus:border-[#F20707] text-sm">
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -816,15 +827,15 @@
         <!-- Panel Derecho -->
         <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-[#F8F7F3] shadow-2xl flex flex-col border-l-2 border-[#F2B705]">
             <!-- Header Carrito -->
-            <div class="bg-[#F20707] text-[#F8F7F3] px-6 py-5 flex items-center justify-between">
+            <div class="bg-[#F2B705]/25 text-[#1A1412] px-6 py-5 flex items-center justify-between border-b border-[#F2B705]/60">
                 <div class="flex items-center gap-3">
-                    <i class="fa-solid fa-bag-shopping text-[#F2B705] text-xl"></i>
+                    <i class="fa-solid fa-bag-shopping text-[#F20707] text-xl"></i>
                     <div>
-                        <h3 class="font-display font-extrabold text-lg">Tu Pedido Mario's</h3>
-                        <p class="font-mono text-[11px] text-[#F8F7F3]/90">Directo a cocina • 30 min o gratis</p>
+                        <h3 class="font-display font-extrabold text-lg text-[#1A1412]">Tu Pedido Mario's</h3>
+                        <p class="font-mono text-[11px] text-[#1A1412]/80">Directo a cocina • 30 min o gratis</p>
                     </div>
                 </div>
-                <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-[#F8F7F3]/20 hover:bg-[#F2B705] hover:text-[#1A1412] flex items-center justify-center text-[#F8F7F3] transition-colors">
+                <button onclick="toggleCartDrawer(false)" class="w-9 h-9 rounded-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] flex items-center justify-center text-[#F8F7F3] transition-colors shadow-sm">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -845,6 +856,11 @@
                     <div>
                         <label class="block font-mono text-xs font-bold text-[#1A1412] mb-1">Tu Nombre *</label>
                         <input type="text" id="checkout-name" placeholder="¿A nombre de quién va el pedido?" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 text-sm focus:outline-none focus:border-[#F20707]">
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-xs font-bold text-[#1A1412] mb-1">Celular *</label>
+                        <input type="tel" id="checkout-phone" inputmode="tel" placeholder="Ej: 300 123 4567" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 text-sm focus:outline-none focus:border-[#F20707]">
                     </div>
 
                     <!-- Tipo de Retiro -->

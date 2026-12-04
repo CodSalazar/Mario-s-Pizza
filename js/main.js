@@ -734,6 +734,7 @@
             }
 
             const clientName = document.getElementById('checkout-name').value.trim();
+            const clientPhone = document.getElementById('checkout-phone').value.trim();
             const deliveryType = document.querySelector('input[name="delivery-type"]:checked').value;
             const address = document.getElementById('checkout-address').value.trim();
             const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
@@ -741,6 +742,11 @@
             if (!clientName) {
                 showToast('Por favor ingresa tu nombre');
                 document.getElementById('checkout-name').focus();
+                return;
+            }
+            if (!clientPhone) {
+                showToast('Por favor ingresa tu número de celular');
+                document.getElementById('checkout-phone').focus();
                 return;
             }
             if (deliveryType === 'Domicilio' && !address) {
@@ -755,6 +761,7 @@
             let msg = `*NUEVO PEDIDO - MARIO'S PIZZA*\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `*Cliente:* ${clientName}\n`;
+            msg += `*Celular:* ${clientPhone}\n`;
             msg += `*Entrega:* ${deliveryType}\n`;
             if (deliveryType === 'Domicilio') {
                 msg += `*Dirección:* ${address}\n`;
@@ -802,6 +809,7 @@
         function sendReservationWhatsApp(e) {
             e.preventDefault();
             const name = document.getElementById('res-name').value.trim();
+            const phone = document.getElementById('res-phone').value.trim();
             const date = document.getElementById('res-date').value;
             const timeInput = document.getElementById('res-time');
             const time = timeInput.value;
@@ -826,6 +834,7 @@
             let msg = `*🍽️ RESERVA DE MESA - MARIO'S PIZZA LAURELES*\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `*A nombre de:* ${name}\n`;
+            if (phone) msg += `*Celular:* ${phone}\n`;
             msg += `*Fecha:* ${date}\n`;
             msg += `*Hora:* ${time}\n`;
             msg += `*Personas:* ${guestsLabel}\n`;
@@ -1123,6 +1132,7 @@
         function sendEventQuoteWhatsApp(e) {
             e.preventDefault();
             const name = document.getElementById('ev-name').value.trim();
+            const phone = document.getElementById('ev-phone')?.value.trim() || '';
             const guestsInput = document.getElementById('ev-guests');
             const guestsCount = parseInt(guestsInput.value, 10);
             const date = document.getElementById('ev-date').value;
@@ -1157,6 +1167,7 @@
             let msg = `*COTIZACIÓN DE EVENTO - MARIO'S PIZZA*\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `*A nombre de:* ${name}\n`;
+            if (phone) msg += `*Celular:* ${phone}\n`;
             msg += `*Fecha del evento:* ${date}\n`;
             msg += `*Hora requerida:* ${time}\n`;
             msg += `*Invitados aprox.:* ${guestsLabel}\n`;
