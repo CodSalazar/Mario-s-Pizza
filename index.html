@@ -48,6 +48,7 @@
                     <button onclick="navigateTo('menu')" data-nav="menu" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-[#1A1412] hover:bg-[#F2B705]/35 transition-all">Menú & Promos</button>
                     <button onclick="navigateTo('nosotros')" data-nav="nosotros" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-[#1A1412] hover:bg-[#F2B705]/35 transition-all">Nosotros</button>
                     <button onclick="navigateTo('reservas')" data-nav="reservas" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-[#1A1412] hover:bg-[#F2B705]/35 transition-all">Reservas & Eventos</button>
+                    <button onclick="navigateTo('contacto')" data-nav="contacto" class="nav-link px-4 py-2 rounded-full text-sm font-semibold text-[#1A1412] hover:bg-[#F2B705]/35 transition-all">Contacto - PQRS</button>
                 </nav>
 
                 <!-- Botones de Acción (Carrito + Menú Móvil) -->
@@ -79,6 +80,9 @@
             </button>
             <button onclick="navigateTo('reservas'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl font-bold text-[#1A1412] hover:bg-[#F2B705]/25 flex items-center justify-between">
                 <span>Reservar Mesa & Cotizar Eventos</span> <i class="fa-solid fa-chevron-right text-xs text-[#F20707]"></i>
+            </button>
+            <button onclick="navigateTo('contacto'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl font-bold text-[#1A1412] hover:bg-[#F2B705]/25 flex items-center justify-between">
+                <span>Contacto - PQRS</span> <i class="fa-solid fa-chevron-right text-xs text-[#F20707]"></i>
             </button>
         </div>
     </header>
@@ -435,7 +439,7 @@
                     </div>
                     <div>
                         <h2 class="font-display font-extrabold text-2xl text-[#1A1412]">Reservar Mesa</h2>
-                        <p class="font-mono text-xs text-[#1A1412]/70">Tv. 39B #74-39, Laureles • 12:00 m - 10:00 pm</p>
+                        <p class="font-mono text-xs text-[#1A1412]/70">Tv. 39B #74-39, Laureles • 12:00 pm - 10:00 pm</p>
                     </div>
                 </div>
 
@@ -452,22 +456,16 @@
                         </div>
                         <div>
                             <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Hora</label>
-                            <input type="time" id="res-time" required value="19:30" class="w-full px-3 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                            <input type="time" id="res-time" min="12:00" max="22:00" required onchange="validateReservationTime()" class="w-full px-3 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
                         </div>
                         <div>
                             <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Personas</label>
-                            <select id="res-guests" class="w-full px-3 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
-                                <option value="2 personas">2 personas</option>
-                                <option value="4 personas" selected>4 personas</option>
-                                <option value="6 personas">6 personas</option>
-                                <option value="8 personas">8 personas</option>
-                                <option value="10+ personas">10+ personas</option>
-                            </select>
+                            <input type="number" id="res-guests" min="0" max="100" step="1" value="0" required placeholder="0" class="w-full px-3 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Notas especiales (Opcional)</label>
+                        <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Observación</label>
                         <input type="text" id="res-notes" placeholder="Ej: Cumpleaños, silla para bebé, terraza..." class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
                     </div>
 
@@ -565,8 +563,126 @@
                 </form>
             </div>
         </div>
+        </div>
+    </section>
 
-        <!-- MAPA DE UBICACIÓN EN LAURELES -->
+    <!-- =====================================================================
+         PÁGINA 5: CONTACTO - PQRS + UBICACIÓN Y MAPA
+    ====================================================================== -->
+    <section id="page-contacto" class="page-section hidden py-12 lg:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+        <div class="text-center max-w-3xl mx-auto">
+            <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#1A1412] bg-[#F2B705]/30 border border-[#F2B705] px-3 py-1.5 rounded-full">Atención y Servicio al Cliente</span>
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl text-[#1A1412] mt-3">Contacto - PQRS</h1>
+            <p class="text-[#1A1412]/80 mt-3">Envíanos tus peticiones, quejas, reclamos o sugerencias directamente a nuestro correo o escríbenos por nuestros canales oficiales.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <!-- FORMULARIO PQRS DIRECTO AL CORREO -->
+            <div class="lg:col-span-7 bg-[#F8F7F3] p-8 rounded-3xl border-2 border-[#F2B705]/60 shadow-xl space-y-6">
+                <div class="flex items-center gap-3 border-b border-[#F2B705]/40 pb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F20707] text-[#F8F7F3] flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-extrabold text-2xl text-[#1A1412]">Formulario PQRS</h2>
+                        <p class="font-mono text-xs text-[#1A1412]/70">Envío directo a: <strong class="text-[#F20707]">mariospizza@gmail.com</strong></p>
+                    </div>
+                </div>
+
+                <form onsubmit="sendPqrsEmail(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Nombre completo *</label>
+                            <input type="text" id="pqrs-name" required placeholder="Ej: Valentina Ortiz" class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                        </div>
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Tu correo electrónico *</label>
+                            <input type="email" id="pqrs-email" required placeholder="tucorreo@ejemplo.com" class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Teléfono / WhatsApp</label>
+                            <input type="tel" id="pqrs-phone" placeholder="Ej: 312 642 8844" class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm">
+                        </div>
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Tipo de solicitud *</label>
+                            <select id="pqrs-type" required class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm font-medium">
+                                <option value="Petición">Petición</option>
+                                <option value="Queja">Queja</option>
+                                <option value="Reclamo">Reclamo</option>
+                                <option value="Sugerencia">Sugerencia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-1.5">Mensaje *</label>
+                        <textarea id="pqrs-message" rows="4" required placeholder="Cuéntanos los detalles de tu solicitud, fecha del pedido o comentario..." class="w-full px-4 py-3 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 focus:outline-none focus:border-[#F20707] text-sm"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] font-display font-bold py-4 rounded-2xl shadow-lg flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-paper-plane text-lg"></i>
+                        <span>Enviar PQRS</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- CANALES DE CONTACTO, HORARIO, DIRECCIÓN Y REDES -->
+            <div class="lg:col-span-5 bg-[#F2B705]/15 p-8 rounded-3xl border-2 border-[#F2B705] shadow-xl space-y-6">
+                <div>
+                    <span class="font-mono text-xs font-bold uppercase tracking-widest text-[#F20707]">Canales Directos</span>
+                    <h2 class="font-display font-extrabold text-2xl text-[#1A1412] mt-1">Información de Contacto</h2>
+                </div>
+
+                <div class="space-y-4 text-sm text-[#1A1412]">
+                    <div class="flex items-start gap-3 bg-[#F8F7F3] p-4 rounded-2xl border border-[#F2B705]/60">
+                        <i class="fa-solid fa-location-dot text-[#F20707] text-lg mt-0.5"></i>
+                        <div>
+                            <p class="font-display font-bold text-xs uppercase text-[#1A1412]/70">Dirección</p>
+                            <p class="font-semibold">Tv. 39B #74-39, Laureles - Estadio, Medellín, Antioquia</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 bg-[#F8F7F3] p-4 rounded-2xl border border-[#F2B705]/60">
+                        <i class="fa-regular fa-clock text-[#F20707] text-lg mt-0.5"></i>
+                        <div>
+                            <p class="font-display font-bold text-xs uppercase text-[#1A1412]/70">Horario de Atención</p>
+                            <p class="font-semibold">Domingo a Domingo: 12:00 pm – 10:00 pm</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-3 bg-[#F8F7F3] p-4 rounded-2xl border border-[#F2B705]/60">
+                        <i class="fa-solid fa-envelope text-[#F20707] text-lg mt-0.5"></i>
+                        <div>
+                            <p class="font-display font-bold text-xs uppercase text-[#1A1412]/70">Correo Electrónico</p>
+                            <a href="mailto:mariospizza@gmail.com" class="font-display font-bold text-[#F20707] hover:underline break-all">mariospizza@gmail.com</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-[#F2B705]/50">
+                    <p class="font-mono text-xs font-bold uppercase text-[#1A1412]/75 mb-3">Redes Sociales y WhatsApp</p>
+                    <div class="grid grid-cols-3 gap-3">
+                        <a href="https://www.facebook.com/jasespizza/?locale=es_LA" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 hover:bg-[#F20707] hover:border-[#F20707] hover:text-[#F8F7F3] font-display font-bold text-xs transition-all">
+                            <i class="fa-brands fa-facebook-f"></i>
+                            <span>Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/jasespizza/?hl=es" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 hover:bg-[#F20707] hover:border-[#F20707] hover:text-[#F8F7F3] font-display font-bold text-xs transition-all">
+                            <i class="fa-brands fa-instagram"></i>
+                            <span>Instagram</span>
+                        </a>
+                        <a href="https://wa.me/573126428844" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 py-3 px-3 rounded-2xl bg-[#F8F7F3] border-2 border-[#F2B705]/60 hover:bg-[#F20707] hover:border-[#F20707] hover:text-[#F8F7F3] font-display font-bold text-xs transition-all">
+                            <i class="fa-brands fa-whatsapp"></i>
+                            <span>WhatsApp</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAPA DE UBICACIÓN EN LAURELES (MOVIDO AQUÍ) -->
         <div class="bg-[#F8F7F3] p-6 sm:p-8 rounded-3xl border-2 border-[#F2B705]/60 shadow-md">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>
@@ -806,6 +922,7 @@
                     <li><button onclick="navigateTo('menu')" class="hover:text-[#F20707] font-medium transition-colors">Menú & Promociones</button></li>
                     <li><button onclick="navigateTo('nosotros')" class="hover:text-[#F20707] font-medium transition-colors">Nuestra Historia & Galería</button></li>
                     <li><button onclick="navigateTo('reservas')" class="hover:text-[#F20707] font-medium transition-colors">Reservar Mesa & Eventos</button></li>
+                    <li><button onclick="navigateTo('contacto')" class="hover:text-[#F20707] font-medium transition-colors">Contacto - PQRS</button></li>
                 </ul>
             </div>
 

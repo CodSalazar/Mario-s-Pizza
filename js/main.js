@@ -779,20 +779,56 @@
         }
 
         // 9. RESERVAS Y COTIZADOR DE EVENTOS A WHATSAPP
+        function isWithinServiceHours(timeStr) {
+            if (!timeStr || !/^\d{2}:\d{2}$/.test(timeStr)) return false;
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            const totalMinutes = (hours * 60) + minutes;
+            const openMinutes = 12 * 60;  // 12:00 pm
+            const closeMinutes = 22 * 60; // 10:00 pm
+            return totalMinutes >= openMinutes && totalMinutes <= closeMinutes;
+        }
+
+        function validateReservationTime() {
+            const timeInput = document.getElementById('res-time');
+            if (!timeInput || !timeInput.value) return false;
+
+            if (!isWithinServiceHours(timeInput.value)) {
+                showToast('La hora de atención es de 12 pm a 10 pm');
+                return false;
+            }
+            return true;
+        }
+
         function sendReservationWhatsApp(e) {
             e.preventDefault();
             const name = document.getElementById('res-name').value.trim();
             const date = document.getElementById('res-date').value;
-            const time = document.getElementById('res-time').value;
-            const guests = document.getElementById('res-guests').value;
+            const timeInput = document.getElementById('res-time');
+            const time = timeInput.value;
+            const guestsInput = document.getElementById('res-guests');
+            const guestsCount = parseInt(guestsInput.value, 10);
             const notes = document.getElementById('res-notes').value.trim();
+
+            if (!isWithinServiceHours(time)) {
+                showToast('La hora de atención es de 12 pm a 10 pm');
+                timeInput.focus();
+                return;
+            }
+
+            if (!guestsCount || guestsCount < 1) {
+                showToast('Ingresa un número válido de personas');
+                guestsInput.focus();
+                return;
+            }
+
+            const guestsLabel = `${guestsCount} ${guestsCount === 1 ? 'persona' : 'personas'}`;
 
             let msg = `*🍽️ RESERVA DE MESA - MARIO'S PIZZA LAURELES*\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `*A nombre de:* ${name}\n`;
             msg += `*Fecha:* ${date}\n`;
             msg += `*Hora:* ${time}\n`;
-            msg += `*Personas:* ${guests}\n`;
+            msg += `*Personas:* ${guestsLabel}\n`;
             if (notes) msg += `*Notas:* ${notes}\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `¡Hola! Quisiera confirmar disponibilidad para esta reserva.`;
@@ -853,6 +889,30 @@
             msg += `¡Hola! Me gustaría agendar y confirmar los sabores para este evento.`;
 
             window.open(`https://wa.me/573126428844?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function sendPqrsEmail(e) {
+            e.preventDefault();
+            const name = document.getElementById('pqrs-name').value.trim();
+            const email = document.getElementById('pqrs-email').value.trim();
+            const phone = document.getElementById('pqrs-phone').value.trim() || 'No especificado';
+            const type = document.getElementById('pqrs-type').value;
+            const message = document.getElementById('pqrs-message').value.trim();
+
+            const subject = `PQRS (${type}) - ${name} | Mario's Pizza`;
+            const body = [
+                `Tipo de solicitud: ${type}`,
+                `Nombre: ${name}`,
+                `Correo del cliente: ${email}`,
+                `Teléfono / WhatsApp: ${phone}`,
+                ``,
+                `Mensaje:`,
+                message
+            ].join('\n');
+
+            const mailtoUrl = `mailto:mariospizza@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoUrl;
+            showToast('Abriendo tu correo para enviar a mariospizza@gmail.com');
         }
 
         // 10. FAQ ACORDEÓN, TOAST Y ANIMACIONES DE SCROLL
