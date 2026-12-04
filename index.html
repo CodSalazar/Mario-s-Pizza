@@ -496,7 +496,7 @@
                         </div>
                         <div>
                             <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Invitados aprox.</label>
-                            <input type="number" id="ev-guests" min="5" max="200" value="20" oninput="calculateEventQuote()" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] focus:outline-none focus:border-[#F20707] text-sm">
+                            <input type="number" id="ev-guests" min="0" max="500" step="1" value="0" required placeholder="0" oninput="calculateEventQuote()" class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] focus:outline-none focus:border-[#F20707] text-sm">
                         </div>
                     </div>
 
@@ -507,21 +507,38 @@
                         </div>
                         <div>
                             <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Hora requerida</label>
-                            <input type="time" id="ev-time" required value="18:00" class="w-full px-3 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] focus:outline-none focus:border-[#F20707] text-sm">
+                            <input type="time" id="ev-time" min="12:00" max="22:00" required onchange="validateEventTime()" class="w-full px-3 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] focus:outline-none focus:border-[#F20707] text-sm">
                         </div>
                     </div>
 
-                    <!-- Selección automática / manual de cantidades -->
-                    <div class="grid grid-cols-2 gap-3 bg-[#F8F7F3] p-4 rounded-2xl border border-[#F2B705]">
-                        <div>
-                            <label class="block font-mono text-[11px] font-bold text-[#F20707] mb-1">Pizzas Mega (50cm - 12p)</label>
-                            <input type="number" id="ev-pizzas" min="1" value="5" oninput="calculateEventQuote()" class="w-full px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-sm">
-                            <span class="font-mono text-[10px] text-[#1A1412]/70">$91.500 c/u</span>
+                    <!-- Selección dinámica de Productos (Pizzas, Entradas y Pastas) y Bebidas -->
+                    <div class="space-y-4 bg-[#F8F7F3] p-4 rounded-2xl border border-[#F2B705]">
+                        <!-- Productos (sin bebidas ni promociones) -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block font-mono text-[11px] font-bold uppercase text-[#F20707]">Productos (Pizzas, Entradas y Pastas)</label>
+                                <button type="button" onclick="addEventProductRow()" class="px-3 py-1.5 rounded-xl bg-[#F2B705]/30 hover:bg-[#F2B705] text-[#1A1412] font-display font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Agregar producto</span>
+                                </button>
+                            </div>
+                            <div id="ev-products-list" class="space-y-2.5">
+                                <!-- Renderizado dinámico desde JS -->
+                            </div>
                         </div>
-                        <div>
-                            <label class="block font-mono text-[11px] font-bold text-[#F20707] mb-1">Gaseosas 1.5 Litros</label>
-                            <input type="number" id="ev-drinks" min="0" value="5" oninput="calculateEventQuote()" class="w-full px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-sm">
-                            <span class="font-mono text-[10px] text-[#1A1412]/70">$9.000 c/u</span>
+
+                        <!-- Bebidas -->
+                        <div class="space-y-2.5 pt-3 border-t border-[#F2B705]/45">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block font-mono text-[11px] font-bold uppercase text-[#F20707]">Bebidas del Menú</label>
+                                <button type="button" onclick="addEventDrinkRow()" class="px-3 py-1.5 rounded-xl bg-[#F2B705]/30 hover:bg-[#F2B705] text-[#1A1412] font-display font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Agregar bebida</span>
+                                </button>
+                            </div>
+                            <div id="ev-drinks-list" class="space-y-2.5">
+                                <!-- Renderizado dinámico desde JS -->
+                            </div>
                         </div>
                     </div>
 
@@ -544,9 +561,20 @@
                         </div>
                     </div>
 
-                    <div id="ev-address-box" class="hidden">
-                        <label class="block font-mono text-xs font-bold uppercase text-[#F20707] mb-1">Dirección del evento *</label>
-                        <input type="text" id="ev-address" placeholder="Ej: Cra 76 #34-20, Salón Social..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F20707] text-[#1A1412] placeholder-[#1A1412]/45 focus:outline-none text-sm">
+                    <div id="ev-address-box" class="hidden space-y-2.5 bg-[#F8F7F3] p-3.5 rounded-2xl border border-[#F2B705]">
+                        <div>
+                            <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Dirección del evento *</label>
+                            <input type="text" id="ev-address" placeholder="Ej: Cra 76 #34-20, Salón social..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-[#1A1412] placeholder-[#1A1412]/45 focus:outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Tipo de lugar / Apto / Indicaciones de ubicación</label>
+                            <input type="text" id="ev-address-details" placeholder="Ej: Apto 402, Casa, Oficina, Colegio, Portería, Punto de referencia..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] placeholder-[#1A1412]/45 focus:outline-none focus:border-[#F20707] text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-mono text-xs font-bold uppercase text-[#1A1412] mb-1">Observaciones del pedido</label>
+                        <textarea id="ev-notes" rows="2" placeholder="Ej: Sin cebolla en una pizza, Llevar platos/Servilletas..." class="w-full px-4 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] placeholder-[#1A1412]/45 focus:outline-none focus:border-[#F20707] text-sm"></textarea>
                     </div>
 
                     <!-- Total Cotización en Tiempo Real -->

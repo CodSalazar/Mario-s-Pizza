@@ -846,25 +846,305 @@
             }
         }
 
+        let evProductRowCounter = 0;
+        let evDrinkRowCounter = 0;
+
+        function getEventProductCatalog() {
+            const items = [];
+            PIZZAS_LIST.forEach(p => {
+                items.push({
+                    key: `pizza::${p.name}`,
+                    label: `${p.name} (Pizza)`,
+                    category: 'pizza',
+                    name: p.name
+                });
+            });
+            (OTHER_MENU_ITEMS.entradas || []).forEach(item => {
+                items.push({
+                    key: `entrada::${item.name}`,
+                    label: `${item.name} (Entrada - ${formatCOP(item.price)})`,
+                    category: 'entrada',
+                    name: item.name,
+                    price: item.price
+                });
+            });
+            (OTHER_MENU_ITEMS.pastas || []).forEach(item => {
+                items.push({
+                    key: `pasta::${item.name}`,
+                    label: `${item.name} (Pasta - ${formatCOP(item.price)})`,
+                    category: 'pasta',
+                    name: item.name,
+                    price: item.price
+                });
+            });
+            return items;
+        }
+
+        function getEventProductMeta(key) {
+            if (!key) return null;
+            return getEventProductCatalog().find(i => i.key === key) || null;
+        }
+
+        function initEventQuoteSelectors() {
+            const prodList = document.getElementById('ev-products-list');
+            const drinkList = document.getElementById('ev-drinks-list');
+            if (!prodList || !drinkList) return;
+
+            prodList.innerHTML = '';
+            drinkList.innerHTML = '';
+            evProductRowCounter = 0;
+            evDrinkRowCounter = 0;
+
+            addEventProductRow('', 0, 'mega', false, '');
+            addEventDrinkRow('', 0);
+            calculateEventQuote();
+        }
+
+        function addEventProductRow(defaultKey = '', defaultQty = 0, defaultSizeId = 'mega', defaultHalf = false, defaultSecondFlavor = '') {
+            const list = document.getElementById('ev-products-list');
+            if (!list) return;
+
+            const rowId = ++evProductRowCounter;
+            const catalog = getEventProductCatalog();
+            const secondPizzas = PIZZAS_LIST;
+
+            const row = document.createElement('div');
+            row.className = 'ev-product-row bg-[#F8F7F3] p-3 rounded-xl border border-[#F2B705]/70 space-y-2.5';
+            row.dataset.rowId = rowId;
+
+            row.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <select id="ev-prod-select-${rowId}" onchange="onEventProductChange(${rowId})" class="flex-1 px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707]">
+                        <option value="" ${!defaultKey ? 'selected' : ''}>Seleccionar producto...</option>
+                        ${catalog.map(item => `<option value="${item.key}" ${item.key === defaultKey ? 'selected' : ''}>${item.label}</option>`).join('')}
+                    </select>
+                    <div class="w-20 shrink-0">
+                        <label class="sr-only" for="ev-prod-qty-${rowId}">Cantidad</label>
+                        <input type="number" id="ev-prod-qty-${rowId}" min="0" value="${defaultQty}" oninput="calculateEventQuote()" title="Cantidad" class="w-full px-2.5 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs text-center focus:outline-none focus:border-[#F20707]">
+                    </div>
+                    ${rowId > 1 ? `
+                        <button type="button" onclick="removeEventRow(this)" class="w-8 h-8 rounded-lg bg-[#F20707]/15 hover:bg-[#F20707] text-[#F20707] hover:text-[#F8F7F3] flex items-center justify-center text-xs transition-colors shrink-0 cursor-pointer" title="Quitar producto">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+
+                <div id="ev-pizza-options-${rowId}" class="hidden space-y-2 pt-1">
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-[#1A1412]/70 mb-1">Tamaño de pizza</label>
+                        <select id="ev-prod-size-${rowId}" onchange="calculateEventQuote()" class="w-full px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707]">
+                            ${PIZZA_SIZES.map(sz => `<option value="${sz.id}" ${sz.id === defaultSizeId ? 'selected' : ''}>${sz.name} (${sz.slices}) - ${formatCOP(sz.price)}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="bg-[#F2B705]/20 px-3 py-2 rounded-xl border border-[#F2B705]">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="ev-prod-half-${rowId}" class="font-display font-bold text-xs text-[#1A1412] cursor-pointer flex items-center gap-2">
+                                <i class="fa-solid fa-circle-half-stroke text-[#F20707]"></i>
+                                <span>¿Combinar con un 2do sabor? (Mitad y Mitad)</span>
+                            </label>
+                            <input type="checkbox" id="ev-prod-half-${rowId}" ${defaultHalf ? 'checked' : ''} onchange="toggleEventHalfFlavor(${rowId})" class="w-4 h-4 accent-[#F20707] rounded cursor-pointer">
+                        </div>
+                        <div id="ev-prod-half-wrap-${rowId}" class="${defaultHalf ? '' : 'hidden'} mt-2">
+                            <select id="ev-prod-second-${rowId}" onchange="calculateEventQuote()" class="w-full px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705] text-[#1A1412] text-xs font-medium focus:outline-none focus:border-[#F20707]">
+                                <option value="">Seleccionar 2do sabor...</option>
+                                ${secondPizzas.map(p => `<option value="${p.name}" ${p.name === defaultSecondFlavor ? 'selected' : ''}>Mitad ${p.name}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            list.appendChild(row);
+            onEventProductChange(rowId);
+        }
+
+        function onEventProductChange(rowId) {
+            const selectEl = document.getElementById(`ev-prod-select-${rowId}`);
+            const pizzaOptsEl = document.getElementById(`ev-pizza-options-${rowId}`);
+            if (!selectEl || !pizzaOptsEl) return;
+
+            const meta = getEventProductMeta(selectEl.value);
+            if (meta && meta.category === 'pizza') {
+                pizzaOptsEl.classList.remove('hidden');
+                refreshEventSecondFlavorOptions(rowId, meta.name);
+            } else {
+                pizzaOptsEl.classList.add('hidden');
+            }
+            calculateEventQuote();
+        }
+
+        function refreshEventSecondFlavorOptions(rowId, primaryPizzaName) {
+            const secondSelect = document.getElementById(`ev-prod-second-${rowId}`);
+            if (!secondSelect) return;
+
+            const currentVal = secondSelect.value;
+            const candidates = PIZZAS_LIST.filter(p => p.name !== primaryPizzaName);
+            secondSelect.innerHTML = `<option value="">Seleccionar 2do sabor...</option>` +
+                candidates.map(p => `<option value="${p.name}">Mitad ${p.name}</option>`).join('');
+            if (candidates.some(p => p.name === currentVal)) {
+                secondSelect.value = currentVal;
+            }
+        }
+
+        function toggleEventHalfFlavor(rowId) {
+            const checked = document.getElementById(`ev-prod-half-${rowId}`)?.checked;
+            const wrap = document.getElementById(`ev-prod-half-wrap-${rowId}`);
+            if (wrap) {
+                wrap.classList.toggle('hidden', !checked);
+            }
+            calculateEventQuote();
+        }
+
+        function addEventDrinkRow(defaultDrinkName = '', defaultQty = 0) {
+            const list = document.getElementById('ev-drinks-list');
+            if (!list) return;
+
+            const drinks = OTHER_MENU_ITEMS.bebidas || [];
+            if (drinks.length === 0) return;
+
+            const rowId = ++evDrinkRowCounter;
+
+            const row = document.createElement('div');
+            row.className = 'ev-drink-row flex items-center gap-2 bg-[#F8F7F3] p-2.5 rounded-xl border border-[#F2B705]/70';
+            row.dataset.rowId = rowId;
+
+            row.innerHTML = `
+                <select id="ev-drink-select-${rowId}" onchange="calculateEventQuote()" class="flex-1 px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707]">
+                    <option value="" ${!defaultDrinkName ? 'selected' : ''}>Seleccionar bebida...</option>
+                    ${drinks.map(d => `<option value="${d.name}" ${d.name === defaultDrinkName ? 'selected' : ''}>${d.name} (${formatCOP(d.price)})</option>`).join('')}
+                </select>
+                <div class="w-20 shrink-0">
+                    <label class="sr-only" for="ev-drink-qty-${rowId}">Cantidad bebida</label>
+                    <input type="number" id="ev-drink-qty-${rowId}" min="0" value="${defaultQty}" oninput="calculateEventQuote()" title="Cantidad" class="w-full px-2.5 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs text-center focus:outline-none focus:border-[#F20707]">
+                </div>
+                ${rowId > 1 ? `
+                    <button type="button" onclick="removeEventRow(this)" class="w-8 h-8 rounded-lg bg-[#F20707]/15 hover:bg-[#F20707] text-[#F20707] hover:text-[#F8F7F3] flex items-center justify-center text-xs transition-colors shrink-0 cursor-pointer" title="Quitar bebida">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                ` : ''}
+            `;
+
+            list.appendChild(row);
+            calculateEventQuote();
+        }
+
+        function removeEventRow(btn) {
+            const row = btn.closest('.ev-product-row, .ev-drink-row');
+            if (row) {
+                row.remove();
+                calculateEventQuote();
+            }
+        }
+
+        function collectEventQuoteItems() {
+            const productLines = [];
+            const drinkLines = [];
+            let subtotal = 0;
+
+            document.querySelectorAll('#ev-products-list .ev-product-row').forEach(row => {
+                const id = row.dataset.rowId;
+                const selectEl = document.getElementById(`ev-prod-select-${id}`);
+                const qtyEl = document.getElementById(`ev-prod-qty-${id}`);
+                if (!selectEl || !qtyEl) return;
+
+                const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+                const meta = getEventProductMeta(selectEl.value);
+                if (!meta || qty <= 0) return;
+
+                if (meta.category === 'pizza') {
+                    const sizeId = document.getElementById(`ev-prod-size-${id}`)?.value || 'mega';
+                    const sizeObj = PIZZA_SIZES.find(s => s.id === sizeId) || PIZZA_SIZES[4];
+                    const isHalf = document.getElementById(`ev-prod-half-${id}`)?.checked || false;
+                    const secondFlavor = isHalf ? (document.getElementById(`ev-prod-second-${id}`)?.value || '') : '';
+                    const lineTotal = sizeObj.price * qty;
+                    subtotal += lineTotal;
+
+                    const saborTexto = isHalf && secondFlavor
+                        ? `Mitad ${meta.name} / Mitad ${secondFlavor}`
+                        : meta.name;
+
+                    productLines.push({
+                        text: `• ${qty}x Pizza ${saborTexto} (${sizeObj.name} - ${sizeObj.slices}) — ${formatCOP(lineTotal)}`
+                    });
+                } else {
+                    const unitPrice = meta.price || 0;
+                    const lineTotal = unitPrice * qty;
+                    subtotal += lineTotal;
+                    productLines.push({
+                        text: `• ${qty}x ${meta.name} — ${formatCOP(lineTotal)}`
+                    });
+                }
+            });
+
+            document.querySelectorAll('#ev-drinks-list .ev-drink-row').forEach(row => {
+                const id = row.dataset.rowId;
+                const selectEl = document.getElementById(`ev-drink-select-${id}`);
+                const qtyEl = document.getElementById(`ev-drink-qty-${id}`);
+                if (!selectEl || !qtyEl) return;
+
+                const qty = Math.max(0, parseInt(qtyEl.value, 10) || 0);
+                if (!selectEl.value || qty <= 0) return;
+
+                const drinkObj = (OTHER_MENU_ITEMS.bebidas || []).find(d => d.name === selectEl.value);
+                if (!drinkObj) return;
+
+                const lineTotal = (drinkObj.price || 0) * qty;
+                subtotal += lineTotal;
+
+                drinkLines.push({
+                    text: `• ${qty}x ${drinkObj.name} — ${formatCOP(lineTotal)}`
+                });
+            });
+
+            return { productLines, drinkLines, total: subtotal };
+        }
+
         function calculateEventQuote() {
-            const pizzas = parseInt(document.getElementById('ev-pizzas').value) || 0;
-            const drinks = parseInt(document.getElementById('ev-drinks').value) || 0;
-            const total = (pizzas * 91500) + (drinks * 9000);
-            document.getElementById('ev-total-display').textContent = formatCOP(total);
+            const { total } = collectEventQuoteItems();
+            const display = document.getElementById('ev-total-display');
+            if (display) {
+                display.textContent = formatCOP(total);
+            }
             return total;
+        }
+
+        function validateEventTime() {
+            const timeInput = document.getElementById('ev-time');
+            if (!timeInput || !timeInput.value) return false;
+
+            if (!isWithinServiceHours(timeInput.value)) {
+                showToast('La hora de atención es de 12 pm a 10 pm');
+                return false;
+            }
+            return true;
         }
 
         function sendEventQuoteWhatsApp(e) {
             e.preventDefault();
             const name = document.getElementById('ev-name').value.trim();
-            const guests = document.getElementById('ev-guests').value;
+            const guestsInput = document.getElementById('ev-guests');
+            const guestsCount = parseInt(guestsInput.value, 10);
             const date = document.getElementById('ev-date').value;
-            const time = document.getElementById('ev-time').value;
-            const pizzas = document.getElementById('ev-pizzas').value;
-            const drinks = document.getElementById('ev-drinks').value;
+            const timeInput = document.getElementById('ev-time');
+            const time = timeInput.value;
             const delivery = document.querySelector('input[name="ev-delivery"]:checked').value;
             const address = document.getElementById('ev-address').value.trim();
-            const total = calculateEventQuote();
+            const addressDetails = document.getElementById('ev-address-details')?.value.trim() || '';
+            const notes = document.getElementById('ev-notes')?.value.trim() || '';
+            const { productLines, drinkLines, total } = collectEventQuoteItems();
+
+            if (isNaN(guestsCount) || guestsCount < 1) {
+                showToast('Ingresa el número aproximado de invitados (mínimo 1)');
+                guestsInput.focus();
+                return;
+            }
+
+            if (!isWithinServiceHours(time)) {
+                showToast('La hora de atención es de 12 pm a 10 pm');
+                timeInput.focus();
+                return;
+            }
 
             if (delivery === 'Domicilio' && !address) {
                 showToast('Ingresa la dirección del evento para domicilio');
@@ -872,21 +1152,31 @@
                 return;
             }
 
-            let msg = `*🎉 COTIZACIÓN DE EVENTO - MARIO'S PIZZA*\n`;
+            const guestsLabel = `${guestsCount} ${guestsCount === 1 ? 'persona' : 'personas'}`;
+
+            let msg = `*COTIZACIÓN DE EVENTO - MARIO'S PIZZA*\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `*A nombre de:* ${name}\n`;
             msg += `*Fecha del evento:* ${date}\n`;
             msg += `*Hora requerida:* ${time}\n`;
-            msg += `*Invitados aprox.:* ${guests} personas\n`;
+            msg += `*Invitados aprox.:* ${guestsLabel}\n`;
             msg += `*Modalidad:* ${delivery}\n`;
-            if (delivery === 'Domicilio') msg += `*Dirección:* ${address}\n`;
+            if (delivery === 'Domicilio') {
+                msg += `*Dirección:* ${address}\n`;
+                if (addressDetails) msg += `*Lugar / Indicaciones:* ${addressDetails}\n`;
+            }
+            if (notes) msg += `*Observaciones del pedido:* ${notes}\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
             msg += `*DETALLE COTIZADO:*\n`;
-            msg += `• ${pizzas}x Pizzas Mega Grande (50cm - 12 porciones)\n`;
-            msg += `• ${drinks}x Gaseosas 1.5 Litros\n`;
+            if (productLines.length > 0) {
+                msg += productLines.map(l => l.text).join('\n') + `\n`;
+            }
+            if (drinkLines.length > 0) {
+                msg += drinkLines.map(l => l.text).join('\n') + `\n`;
+            }
             msg += `*TOTAL ESTIMADO: ${formatCOP(total)}*\n`;
             msg += `━━━━━━━━━━━━━━━━━━━━\n`;
-            msg += `¡Hola! Me gustaría agendar y confirmar los sabores para este evento.`;
+            msg += `¡Hola! Me gustaría agendar y confirmar los detalles para este evento.`;
 
             window.open(`https://wa.me/573126428844?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
@@ -983,6 +1273,7 @@
             renderPromotions();
             renderMenuGrid();
             renderFaqs();
+            initEventQuoteSelectors();
             updateCartUI();
             triggerRevealAnimations();
 
