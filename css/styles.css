@@ -72,6 +72,19 @@ body {
     background: #F20707;
 }
 
+/* Contención estricta para evitar desbordes horizontales en móvil */
+html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+select,
+input,
+textarea {
+    max-width: 100%;
+    min-width: 0;
+}
+
 /* Loader spinner para imágenes */
 .shimmer {
     background: linear-gradient(90deg, #F2B705 25%, #F8F7F3 50%, #F2B705 75%);

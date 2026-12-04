@@ -918,44 +918,47 @@
             const secondPizzas = PIZZAS_LIST;
 
             const row = document.createElement('div');
-            row.className = 'ev-product-row bg-[#F8F7F3] p-3 rounded-xl border border-[#F2B705]/70 space-y-2.5';
+            row.className = 'ev-product-row w-full min-w-0 bg-[#F8F7F3] p-3 rounded-xl border border-[#F2B705]/70 space-y-2.5';
             row.dataset.rowId = rowId;
 
             row.innerHTML = `
-                <div class="flex items-center gap-2">
-                    <select id="ev-prod-select-${rowId}" onchange="onEventProductChange(${rowId})" class="flex-1 px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707]">
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 min-w-0">
+                    <select id="ev-prod-select-${rowId}" onchange="onEventProductChange(${rowId})" class="w-full sm:flex-1 min-w-0 px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707] truncate">
                         <option value="" ${!defaultKey ? 'selected' : ''}>Seleccionar producto...</option>
                         ${catalog.map(item => `<option value="${item.key}" ${item.key === defaultKey ? 'selected' : ''}>${item.label}</option>`).join('')}
                     </select>
-                    <div class="w-20 shrink-0">
-                        <label class="sr-only" for="ev-prod-qty-${rowId}">Cantidad</label>
-                        <input type="number" id="ev-prod-qty-${rowId}" min="0" value="${defaultQty}" oninput="calculateEventQuote()" title="Cantidad" class="w-full px-2.5 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs text-center focus:outline-none focus:border-[#F20707]">
+                    <div class="flex items-center justify-between sm:justify-start gap-2 shrink-0">
+                        <span class="sm:hidden font-mono text-[11px] font-bold text-[#1A1412]/70">Cantidad:</span>
+                        <div class="w-24 sm:w-20 shrink-0">
+                            <label class="sr-only" for="ev-prod-qty-${rowId}">Cantidad</label>
+                            <input type="number" id="ev-prod-qty-${rowId}" min="0" value="${defaultQty}" oninput="calculateEventQuote()" title="Cantidad" class="w-full px-2.5 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs text-center focus:outline-none focus:border-[#F20707]">
+                        </div>
+                        ${rowId > 1 ? `
+                            <button type="button" onclick="removeEventRow(this)" class="w-8 h-8 rounded-lg bg-[#F20707]/15 hover:bg-[#F20707] text-[#F20707] hover:text-[#F8F7F3] flex items-center justify-center text-xs transition-colors shrink-0 cursor-pointer" title="Quitar producto">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        ` : ''}
                     </div>
-                    ${rowId > 1 ? `
-                        <button type="button" onclick="removeEventRow(this)" class="w-8 h-8 rounded-lg bg-[#F20707]/15 hover:bg-[#F20707] text-[#F20707] hover:text-[#F8F7F3] flex items-center justify-center text-xs transition-colors shrink-0 cursor-pointer" title="Quitar producto">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    ` : ''}
                 </div>
 
-                <div id="ev-pizza-options-${rowId}" class="hidden space-y-2 pt-1">
-                    <div>
+                <div id="ev-pizza-options-${rowId}" class="hidden space-y-2 pt-1 min-w-0">
+                    <div class="min-w-0">
                         <label class="block font-mono text-[10px] uppercase text-[#1A1412]/70 mb-1">Tamaño de pizza</label>
-                        <select id="ev-prod-size-${rowId}" onchange="calculateEventQuote()" class="w-full px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707]">
+                        <select id="ev-prod-size-${rowId}" onchange="calculateEventQuote()" class="w-full min-w-0 px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705]/70 text-[#1A1412] font-bold text-xs focus:outline-none focus:border-[#F20707] truncate">
                             ${PIZZA_SIZES.map(sz => `<option value="${sz.id}" ${sz.id === defaultSizeId ? 'selected' : ''}>${sz.name} (${sz.slices}) - ${formatCOP(sz.price)}</option>`).join('')}
                         </select>
                     </div>
 
-                    <div class="bg-[#F2B705]/20 px-3 py-2 rounded-xl border border-[#F2B705]">
+                    <div class="bg-[#F2B705]/20 px-3 py-2 rounded-xl border border-[#F2B705] min-w-0">
                         <div class="flex items-center justify-between gap-2">
-                            <label for="ev-prod-half-${rowId}" class="font-display font-bold text-xs text-[#1A1412] cursor-pointer flex items-center gap-2">
-                                <i class="fa-solid fa-circle-half-stroke text-[#F20707]"></i>
-                                <span>¿Combinar con un 2do sabor? (Mitad y Mitad)</span>
+                            <label for="ev-prod-half-${rowId}" class="font-display font-bold text-xs text-[#1A1412] cursor-pointer flex items-center gap-2 min-w-0">
+                                <i class="fa-solid fa-circle-half-stroke text-[#F20707] shrink-0"></i>
+                                <span class="leading-snug">¿Combinar con un 2do sabor? (Mitad y Mitad)</span>
                             </label>
-                            <input type="checkbox" id="ev-prod-half-${rowId}" ${defaultHalf ? 'checked' : ''} onchange="toggleEventHalfFlavor(${rowId})" class="w-4 h-4 accent-[#F20707] rounded cursor-pointer">
+                            <input type="checkbox" id="ev-prod-half-${rowId}" ${defaultHalf ? 'checked' : ''} onchange="toggleEventHalfFlavor(${rowId})" class="w-4 h-4 shrink-0 accent-[#F20707] rounded cursor-pointer">
                         </div>
-                        <div id="ev-prod-half-wrap-${rowId}" class="${defaultHalf ? '' : 'hidden'} mt-2">
-                            <select id="ev-prod-second-${rowId}" onchange="calculateEventQuote()" class="w-full px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705] text-[#1A1412] text-xs font-medium focus:outline-none focus:border-[#F20707]">
+                        <div id="ev-prod-half-wrap-${rowId}" class="${defaultHalf ? '' : 'hidden'} mt-2 min-w-0">
+                            <select id="ev-prod-second-${rowId}" onchange="calculateEventQuote()" class="w-full min-w-0 px-3 py-2 rounded-lg bg-[#F8F7F3] border-2 border-[#F2B705] text-[#1A1412] text-xs font-medium focus:outline-none focus:border-[#F20707] truncate">
                                 <option value="">Seleccionar 2do sabor...</option>
                                 ${secondPizzas.map(p => `<option value="${p.name}" ${p.name === defaultSecondFlavor ? 'selected' : ''}>Mitad ${p.name}</option>`).join('')}
                             </select>

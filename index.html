@@ -216,18 +216,17 @@
                         </div>
                     </div>
 
-                    <!-- Esfera incandescente estilo horno artesanal en Amarillo #F2B705 y Rojo #F20707 -->
-                    <div class="lg:col-span-6 flex justify-center items-center relative py-8 reveal">
-                        <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-gradient-to-tr from-[#F2B705] via-[#F8F7F3] to-[#F2B705] oven-glow"></div>
-                        <div class="relative w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-[#F8F7F3] text-[#1A1412] shadow-2xl flex flex-col items-center justify-center text-center p-6 border-4 border-[#F2B705]">
-                            <i class="fa-solid fa-fire-flame-curved text-4xl text-[#F20707] mb-2"></i>
-                            <span class="font-display font-extrabold text-2xl text-[#1A1412]">HORNO ARTESANAL</span>
-                            <span class="font-mono text-xs text-[#1A1412]/80 mt-1">Borde relleno de queso fundido en cada porción</span>
+                    <!-- Cápsula incandescente estilo horno artesanal en Amarillo #F2B705 y Rojo #F20707 -->
+                    <div class="lg:col-span-6 w-full flex justify-center items-center relative py-6 reveal">
+                        <div class="relative w-64 h-[296px] sm:w-72 sm:h-[330px] mx-auto flex items-center justify-center">
+                            <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-[#F2B705] via-[#F8F7F3] to-[#F2B705] oven-glow pointer-events-none"></div>
+                            <div class="relative z-10 w-full h-full rounded-full bg-[#F8F7F3] text-[#1A1412] shadow-2xl flex flex-col items-center justify-center text-center px-6 py-8 border-4 border-[#F2B705]">
+                                <i class="fa-solid fa-fire-flame-curved text-5xl text-[#F20707] mb-3.5"></i>
+                                <span class="font-display font-extrabold text-[26px] sm:text-3xl leading-[1.12] tracking-tight text-[#1A1412]">HORNO<br>ARTESANAL</span>
+                                <span class="font-mono text-[13px] sm:text-sm text-[#1A1412]/80 leading-relaxed mt-3 max-w-[215px]">Borde relleno de queso fundido en cada porción</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </section>
 
         <!-- TESTIMONIOS REALES DE CLIENTES -->
         <section class="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -483,7 +482,7 @@
             </div>
 
             <!-- FORMULARIO 2: COTIZADOR AUTOMÁTICO PARA EVENTOS ESPECIALES (Paleta Luminosa Marfil + Amarillo + Rojo) -->
-            <div class="bg-[#F2B705]/15 text-[#1A1412] p-8 rounded-3xl border-2 border-[#F2B705] shadow-xl space-y-6">
+            <div class="w-full min-w-0 overflow-hidden bg-[#F2B705]/15 text-[#1A1412] p-5 sm:p-8 rounded-3xl border-2 border-[#F2B705] shadow-xl space-y-6">
                 <div class="flex items-center gap-3 border-b border-[#F2B705]/50 pb-4">
                     <div class="w-12 h-12 rounded-2xl bg-[#F20707] text-[#F8F7F3] flex items-center justify-center text-xl shadow-md">
                         <i class="fa-solid fa-champagne-glasses"></i>
@@ -589,12 +588,12 @@
                     </div>
 
                     <!-- Total Cotización en Tiempo Real -->
-                    <div class="flex items-center justify-between bg-[#F8F7F3] px-5 py-3.5 rounded-2xl border-2 border-[#F2B705]">
-                        <div>
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#F8F7F3] px-4 sm:px-5 py-3.5 rounded-2xl border-2 border-[#F2B705]">
+                        <div class="min-w-0">
                             <span class="block font-mono text-[11px] uppercase text-[#1A1412]/70">Total Estimado Evento</span>
-                            <span id="ev-total-display" class="font-display font-extrabold text-2xl text-[#F20707]">$502.500</span>
+                            <span id="ev-total-display" class="font-display font-extrabold text-2xl text-[#F20707] break-all">$0</span>
                         </div>
-                        <button type="submit" class="btn-mario bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] font-display font-bold px-5 py-3 rounded-xl text-sm flex items-center gap-2 shadow-lg">
+                        <button type="submit" class="btn-mario w-full sm:w-auto shrink-0 bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] font-display font-bold px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg">
                             <i class="fa-brands fa-whatsapp text-lg"></i>
                             <span>Enviar Cotización</span>
                         </button>
