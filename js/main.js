@@ -455,21 +455,39 @@
                     </div>
                 `).join('');
             } else {
-                grid.innerHTML = filtered.map(item => `
-                    <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
-                        <div>
-                            <h3 class="font-display font-extrabold text-lg text-[#1A1412] mb-2">${item.name}</h3>
-                            <p class="text-sm text-[#1A1412]/80 mb-4">${item.desc}</p>
+                const itemImages = {
+                    'Calzone Artesanal': 'assets/images/1.Calzone Artesanal.png',
+                    'Italianmex': 'assets/images/2.Italianmex.png',
+                    'Pie de Arequipe': 'assets/images/5.Pie de Arequipe.png',
+                    'Minicook': 'assets/images/6.Minicook.png',
+                    'Quesagna': 'assets/images/7.Quesagna.png',
+                    'Pasta Gratinada': 'assets/images/8.Pasta Gratinada.png',
+                    'Lasaña Artesanal': 'assets/images/9.Lasaña Artesana.png'
+                };
+
+                grid.innerHTML = filtered.map(item => {
+                    const imgSrc = itemImages[item.name] || '';
+                    return `
+                        <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-xs hover:shadow-lg transition-all flex flex-col items-center text-center justify-between gap-4">
+                            <div class="w-full flex flex-col items-center">
+                                ${imgSrc ? `
+                                    <div class="w-64 h-64 mx-auto mb-4 flex items-center justify-center">
+                                        <img src="${imgSrc}" alt="${item.name}" loading="lazy" class="w-full h-full object-contain">
+                                    </div>
+                                ` : ''}
+                                <h3 class="font-display font-extrabold text-xl text-[#1A1412] mb-2">${item.name}</h3>
+                                <p class="text-sm text-[#1A1412]/80 leading-relaxed">${item.desc}</p>
+                            </div>
+                            <div class="w-full pt-4 border-t border-[#F2B705]/45 space-y-3">
+                                <span class="block font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(item.price)}</span>
+                                <button onclick="addSimpleItemToCart('${item.name.replace(/'/g, "\'")}', ${item.price})" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>Agregar</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="pt-4 border-t border-[#F2B705]/45 flex items-center justify-between">
-                            <span class="font-display font-extrabold text-xl text-[#F20707]">${formatCOP(item.price)}</span>
-                            <button onclick="addSimpleItemToCart('${item.name.replace(/'/g, "\'")}', ${item.price})" class="btn-mario bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i>
-                                <span>Agregar</span>
-                            </button>
-                        </div>
-                    </div>
-                `).join('');
+                    `;
+                }).join('');
             }
         }
 
