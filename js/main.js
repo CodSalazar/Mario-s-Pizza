@@ -459,19 +459,26 @@
                 const itemImages = {
                     'Calzone Artesanal': 'assets/images/1.Calzone Artesanal.png',
                     'Italianmex': 'assets/images/2.Italianmex.png',
+                    'Pomodoro / Crema de Tomate': 'assets/images/3.Pomodoro.png',
                     'Pie de Arequipe': 'assets/images/5.Pie de Arequipe.png',
                     'Minicook': 'assets/images/6.Minicook.png',
                     'Quesagna': 'assets/images/7.Quesagna.png',
                     'Pasta Gratinada': 'assets/images/8.Pasta Gratinada.png',
                     'Lasaña Artesanal': 'assets/images/9.Lasaña Artesana.png',
                     'Canelones': 'assets/images/12. Canelones.png',
+                    'Maicitos Especiales / Pollo y Tocineta': 'assets/images/13. Maicitos.png',
+                    'Pizzagna': 'assets/images/Pizzagna.png',
                     'Sodas Saborizadas': 'assets/images/16. Soda de Maracuyá.png',
                     'Limonadas': 'assets/images/17. Limonada Natural.png',
                     'Gaseosa 1.5 Litros': 'assets/images/20. Gaseosa 1.5 Litros.png',
                     'Cerveza Artesanal / Importada': 'assets/images/22. Cerveza.png',
+                    'Milo Caliente': 'assets/images/24. Milo caliente.png',
+                    'Milo Frío': 'assets/images/25. Milo frio.png',
                     'Cerveza en Lata': 'assets/images/Lata cerveza.png',
                     'Gaseosa Personal / Soda / Fuze Tea': 'assets/images/26. Botella personal.png',
-                    'Agua Natural / Con Gas / Mini': 'assets/images/27. Agua Natural.png'
+                    'Agua Natural / Con Gas / Mini': 'assets/images/27. Agua Natural.png',
+                    'Jugos Naturales en Agua': 'assets/images/28. Jugo natural.png',
+                    'Jugos Naturales en Leche': 'assets/images/29. Jugo natural en leche.png'
                 };
 
                 grid.innerHTML = filtered.map(item => {
