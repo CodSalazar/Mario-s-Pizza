@@ -129,7 +129,8 @@
             bebidas: [
                 { name: 'Sodas Saborizadas', price: 12000, desc: 'Refrescantes sodas frutales preparadas al momento.' },
                 { name: 'Limonadas', price: 11000, desc: 'Natural, cerezada o de coco recién preparada.' },
-                { name: 'Milo Frío / Caliente', price: 10500, desc: 'Bebida achocolatada cremosa.' },
+                { name: 'Milo Frío', price: 10500, desc: 'Bebida fría achocolatada cremosa.' },
+                { name: 'Milo Caliente', price: 10500, desc: 'Bebida caliente achocolatada cremosa.' },
                 { name: 'Jugos Naturales en Leche', price: 10000, desc: 'Fruta fresca seleccionada.' },
                 { name: 'Jugos Naturales en Agua', price: 9000, desc: 'Fruta fresca seleccionada.' },
                 { name: 'Gaseosa 1.5 Litros', price: 9000, desc: 'Ideal para compartir en familia.' },
@@ -462,7 +463,15 @@
                     'Minicook': 'assets/images/6.Minicook.png',
                     'Quesagna': 'assets/images/7.Quesagna.png',
                     'Pasta Gratinada': 'assets/images/8.Pasta Gratinada.png',
-                    'Lasaña Artesanal': 'assets/images/9.Lasaña Artesana.png'
+                    'Lasaña Artesanal': 'assets/images/9.Lasaña Artesana.png',
+                    'Canelones': 'assets/images/12. Canelones.png',
+                    'Sodas Saborizadas': 'assets/images/16. Soda de Maracuyá.png',
+                    'Limonadas': 'assets/images/17. Limonada Natural.png',
+                    'Gaseosa 1.5 Litros': 'assets/images/20. Gaseosa 1.5 Litros.png',
+                    'Cerveza Artesanal / Importada': 'assets/images/22. Cerveza.png',
+                    'Cerveza en Lata': 'assets/images/Lata cerveza.png',
+                    'Gaseosa Personal / Soda / Fuze Tea': 'assets/images/26. Botella personal.png',
+                    'Agua Natural / Con Gas / Mini': 'assets/images/27. Agua Natural.png'
                 };
 
                 grid.innerHTML = filtered.map(item => {
