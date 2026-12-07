@@ -82,7 +82,8 @@
                 name: 'Promoción 1: Plan Pareja',
                 desc: '1 Pizza Small (25 cm) a elección + 2 Gaseosas personales. ¡El antojo se comparte!',
                 price: 45000,
-                badge: 'Ideal para 2'
+                badge: 'Ideal para 2',
+                img: 'assets/images/Promo 1 prueba 2.jpg'
             },
             {
                 id: 'promo-2',
@@ -90,7 +91,8 @@
                 name: 'Promoción 2: Plan Familiar',
                 desc: '1 Pizza Grande (45 cm) a elección + 1 Gaseosa 1.5 litros. ¡Que nadie se quede sin su porción!',
                 price: 85000,
-                badge: 'Más Vendida'
+                badge: 'Más Vendida',
+                img: 'assets/images/promo 2 prueba.jpg'
             },
             {
                 id: 'promo-3',
@@ -98,7 +100,8 @@
                 name: 'Promoción 3: Noche de Antojos',
                 desc: '1 Pizza Medium (35 cm) a elección + 1 Pasta gratinada + 2 Gaseosas personales.',
                 price: 95000,
-                badge: 'Pizza + Pasta'
+                badge: 'Pizza + Pasta',
+                img: 'assets/images/Promo 3 prueba.jpg'
             },
             {
                 id: 'promo-4',
@@ -106,7 +109,8 @@
                 name: "Promoción 4: Mario's Party",
                 desc: '1 Pizza Mega Grande (50 cm) a elección + 1 Porción de Maicitos con pollo y tocineta + 1 Gaseosa 1.5L.',
                 price: 125000,
-                badge: 'Para Celebrar'
+                badge: 'Para Celebrar',
+                img: 'assets/images/Promo 4 prueba.jpg'
             }
         ];
 
@@ -301,23 +305,20 @@
         function renderPromotions() {
             const grid = document.getElementById('promos-grid');
             grid.innerHTML = PROMOS_LIST.map((promo, idx) => `
-                <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group reveal">
-                    <div>
-                        <div class="flex items-center justify-between mb-4">
-                            <span class="font-mono text-[11px] font-bold uppercase px-3 py-1 rounded-full ${idx % 2 === 0 ? 'bg-[#F20707]/15 text-[#F20707]' : 'bg-[#F2B705]/30 text-[#1A1412]'}">
-                                ${promo.badge}
-                            </span>
-                            <i class="fa-solid fa-fire text-[#F20707] group-hover:scale-125 transition-transform"></i>
+                <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-sm hover:shadow-xl transition-all flex flex-col items-center text-center justify-between gap-4 group reveal">
+                    <div class="w-full flex flex-col items-center">
+                        <span class="font-mono text-[10px] font-bold uppercase px-3 py-1 rounded-full mb-3 ${idx % 2 === 0 ? 'bg-[#F20707]/15 text-[#F20707]' : 'bg-[#F2B705]/30 text-[#1A1412]'}">
+                            ${promo.badge}
+                        </span>
+                        <div class="w-full aspect-video mb-4 rounded-2xl overflow-hidden border border-[#F2B705]/50 bg-[#F2B705]/15">
+                            <img src="${promo.img}" alt="${promo.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         </div>
                         <h3 class="font-display font-extrabold text-xl text-[#1A1412] mb-2">${promo.name}</h3>
-                        <p class="text-sm text-[#1A1412]/80 leading-relaxed mb-6">${promo.desc}</p>
+                        <p class="text-sm text-[#1A1412]/80 leading-relaxed">${promo.desc}</p>
                     </div>
-                    <div class="pt-4 border-t border-[#F2B705]/45 flex items-center justify-between">
-                        <div>
-                            <span class="block font-mono text-[10px] uppercase text-[#1A1412]/65">Precio Combo</span>
-                            <span class="font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(promo.price)}</span>
-                        </div>
-                        <button onclick="openPromoCustomizer('${promo.id}')" class="btn-mario bg-[#F2B705] hover:bg-[#F20707] text-[#1A1412] hover:text-[#F8F7F3] px-4 py-2.5 rounded-xl font-display font-bold text-xs flex items-center gap-2 transition-colors">
+                    <div class="w-full pt-4 border-t border-[#F2B705]/45 space-y-3">
+                        <span class="block font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(promo.price)}</span>
+                        <button onclick="openPromoCustomizer('${promo.id}')" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-plus"></i>
                             <span>Elegir</span>
                         </button>
@@ -441,16 +442,20 @@
                 }).join('');
             } else if (currentCategory === 'promos') {
                 grid.innerHTML = filtered.map(promo => `
-                    <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705] shadow-sm flex flex-col justify-between">
-                        <div>
-                            <span class="bg-[#F2B705]/30 text-[#1A1412] font-mono text-[10px] font-bold px-3 py-1 rounded-full">${promo.badge}</span>
-                            <h3 class="font-display font-extrabold text-xl text-[#1A1412] mt-3 mb-2">${promo.name}</h3>
-                            <p class="text-sm text-[#1A1412]/80 mb-4">${promo.desc}</p>
+                    <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-xs hover:shadow-lg transition-all flex flex-col items-center text-center justify-between gap-4 group">
+                        <div class="w-full flex flex-col items-center">
+                            <span class="bg-[#F2B705]/30 text-[#1A1412] font-mono text-[10px] font-bold px-3 py-1 rounded-full mb-3">${promo.badge}</span>
+                            <div class="w-full aspect-video mb-4 rounded-2xl overflow-hidden border border-[#F2B705]/50 bg-[#F2B705]/15">
+                                <img src="${promo.img}" alt="${promo.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            </div>
+                            <h3 class="font-display font-extrabold text-xl text-[#1A1412] mb-2">${promo.name}</h3>
+                            <p class="text-sm text-[#1A1412]/80 leading-relaxed">${promo.desc}</p>
                         </div>
-                        <div class="pt-4 border-t border-[#F2B705]/45 flex items-center justify-between">
-                            <span class="font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(promo.price)}</span>
-                            <button onclick="openPromoCustomizer('${promo.id}')" class="btn-mario bg-[#F2B705] hover:bg-[#F20707] text-[#1A1412] hover:text-[#F8F7F3] px-4 py-2.5 rounded-xl font-display font-bold text-xs transition-colors">
-                                Configurar Combo
+                        <div class="w-full pt-4 border-t border-[#F2B705]/45 space-y-3">
+                            <span class="block font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(promo.price)}</span>
+                            <button onclick="openPromoCustomizer('${promo.id}')" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Configurar Combo</span>
                             </button>
                         </div>
                     </div>
