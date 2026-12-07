@@ -122,35 +122,38 @@
             <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image: radial-gradient(#F2B705 1.25px, transparent 1.25px); background-size: 28px 28px;"></div>
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="flex flex-col lg:grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                     
                     <!-- Columna Izquierda: Información Dinámica de la Pizza Estrella -->
-                    <div class="lg:col-span-6 space-y-6">
-                        <div class="flex items-center gap-3">
-                            <span id="hero-index" class="font-mono text-[#F20707] font-bold text-sm tracking-widest">01 — 03</span>
-                            <span class="h-px w-10 bg-[#F2B705]"></span>
-                            <span class="bg-[#F2B705]/25 text-[#1A1412] border border-[#F2B705] px-3 py-1 rounded-full font-mono text-xs font-bold uppercase">
-                                <i class="fa-solid fa-fire mr-1 text-[#F20707]"></i> Top Ventas Laureles
-                            </span>
+                    <div class="contents lg:block lg:col-span-6 lg:space-y-6">
+                        <!-- 1a: Contador, badge, título, descripción y chips -->
+                        <div class="order-1 lg:order-none w-full space-y-6">
+                            <div class="flex items-center gap-3">
+                                <span id="hero-index" class="font-mono text-[#F20707] font-bold text-sm tracking-widest">01 — 03</span>
+                                <span class="h-px w-10 bg-[#F2B705]"></span>
+                                <span class="bg-[#F2B705]/25 text-[#1A1412] border border-[#F2B705] px-3 py-1 rounded-full font-mono text-xs font-bold uppercase">
+                                    <i class="fa-solid fa-fire mr-1 text-[#F20707]"></i> Top Ventas Laureles
+                                </span>
+                            </div>
+
+                            <h1 id="hero-title" class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[#1A1412] leading-[1.05] transition-all duration-300">
+                                Fiesta Roja
+                            </h1>
+
+                            <p id="hero-desc" class="text-[#1A1412]/80 text-base sm:text-lg max-w-xl leading-relaxed">
+                                Nuestra clásica de pepperoni madurado sobre masa delgada, extra crujiente y borde relleno de queso mozzarella fundido.
+                            </p>
+
+                            <!-- Chips de Ingredientes -->
+                            <div id="hero-tags" class="flex flex-wrap gap-2 pt-1">
+                                <span class="px-3 py-1.5 rounded-lg bg-[#F2B705]/20 border border-[#F2B705] font-mono text-xs font-bold uppercase tracking-wider text-[#1A1412]">Pepperoni Premium</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-[#F8F7F3] border border-[#F2B705]/60 font-mono text-xs uppercase tracking-wider text-[#1A1412]">Doble Queso</span>
+                                <span class="px-3 py-1.5 rounded-lg bg-[#F8F7F3] border border-[#F2B705]/60 font-mono text-xs uppercase tracking-wider text-[#1A1412]">Borde Relleno</span>
+                            </div>
                         </div>
 
-                        <h1 id="hero-title" class="font-display font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-[#1A1412] leading-[1.05] transition-all duration-300">
-                            Fiesta Roja
-                        </h1>
-
-                        <p id="hero-desc" class="text-[#1A1412]/80 text-base sm:text-lg max-w-xl leading-relaxed">
-                            Nuestra clásica de pepperoni madurado sobre masa delgada, extra crujiente y borde relleno de queso mozzarella fundido.
-                        </p>
-
-                        <!-- Chips de Ingredientes -->
-                        <div id="hero-tags" class="flex flex-wrap gap-2 pt-1">
-                            <span class="px-3 py-1.5 rounded-lg bg-[#F2B705]/20 border border-[#F2B705] font-mono text-xs font-bold uppercase tracking-wider text-[#1A1412]">Pepperoni Premium</span>
-                            <span class="px-3 py-1.5 rounded-lg bg-[#F8F7F3] border border-[#F2B705]/60 font-mono text-xs uppercase tracking-wider text-[#1A1412]">Doble Queso</span>
-                            <span class="px-3 py-1.5 rounded-lg bg-[#F8F7F3] border border-[#F2B705]/60 font-mono text-xs uppercase tracking-wider text-[#1A1412]">Borde Relleno</span>
-                        </div>
-
-                        <!-- Botones de Acción Alineados -->
-                        <div class="flex flex-wrap items-center gap-4 pt-3">
+                        <!-- 4a: Botones de Acción Alineados -->
+                        <div class="order-4 lg:order-none w-full flex flex-wrap items-center gap-4 pt-1 lg:pt-3">
                             
                             <button onclick="navigateTo('menu')" class="px-7 py-4 rounded-2xl bg-[#F8F7F3] border-2 border-[#F2B705] text-[#1A1412] hover:bg-[#F2B705]/20 font-display font-bold text-base flex items-center justify-center transition-all">
                                 Ver Carta Completa
@@ -163,19 +166,20 @@
                             
                         </div>
 
-                        <!-- Controles del Carrusel Giratorio -->
-                        <div class="flex items-center gap-3 pt-4">
-                            <button onclick="prevHeroSlide()" class="w-11 h-11 rounded-full bg-[#F8F7F3] border-2 border-[#F2B705] flex items-center justify-center text-[#1A1412] hover:-translate-y-0.5 hover:scale-105 hover:bg-[#F2B705] hover:border-[#F2B705] hover:text-[#1A1412] hover:shadow-lg transition-all duration-200 shadow-xs cursor-pointer" aria-label="Pizza anterior">
+                        <!-- 3a: Controles del Carrusel Giratorio -->
+                        <div class="order-3 lg:order-none w-full flex items-center gap-3 pt-1 lg:pt-4">
+                            <button onclick="prevHeroSlide()" class="w-11 h-11 shrink-0 rounded-full bg-[#F8F7F3] border-2 border-[#F2B705] flex items-center justify-center text-[#1A1412] hover:-translate-y-0.5 hover:scale-105 hover:bg-[#F2B705] hover:border-[#F2B705] hover:text-[#1A1412] hover:shadow-lg transition-all duration-200 shadow-xs cursor-pointer" aria-label="Pizza anterior">
                                 <i class="fa-solid fa-chevron-left"></i>
                             </button>
-                            <button onclick="nextHeroSlide()" class="w-11 h-11 rounded-full bg-[#F8F7F3] border-2 border-[#F2B705] flex items-center justify-center text-[#1A1412] hover:-translate-y-0.5 hover:scale-105 hover:bg-[#F2B705] hover:border-[#F2B705] hover:text-[#1A1412] hover:shadow-lg transition-all duration-200 shadow-xs cursor-pointer" aria-label="Siguiente pizza">
+                            <button onclick="nextHeroSlide()" class="w-11 h-11 shrink-0 rounded-full bg-[#F8F7F3] border-2 border-[#F2B705] flex items-center justify-center text-[#1A1412] hover:-translate-y-0.5 hover:scale-105 hover:bg-[#F2B705] hover:border-[#F2B705] hover:text-[#1A1412] hover:shadow-lg transition-all duration-200 shadow-xs cursor-pointer" aria-label="Siguiente pizza">
                                 <i class="fa-solid fa-chevron-right"></i>
                             </button>
                             <span class="font-mono text-xs text-[#1A1412]/70 ml-2">Gira la carta para explorar nuestras favoritas</span>
                         </div>
                     </div>
 
-                    <!-- Contenedor Principal de la Pizza Activa -->
+                    <!-- 2a: Contenedor Principal de la Pizza Activa -->
+                    <div class="order-2 lg:order-none lg:col-span-6 flex justify-center items-center py-2 lg:py-0">
                         <div class="relative w-72 h-72 sm:w-[420px] sm:h-[420px] rounded-full border-2 border-[#F2B705] shadow-2xl flex items-center justify-center">
                             <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
                                 <img id="hero-pizza-img" src="assets/images/1. Fiesta Roja.png" alt="Pizza artesanal Mario's Pizza" class="w-full h-full object-cover pizza-transition pizza-spin-idle">
@@ -191,6 +195,7 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
                 </div>
             </div>
         </section>
