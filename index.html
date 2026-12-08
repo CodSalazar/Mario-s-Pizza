@@ -42,13 +42,14 @@
 
     <link rel="stylesheet" href="css/styles.css">
 </head>
-<body class="font-sans antialiased bg-[#F8F7F3] text-[#1A1412] selection:bg-[#F20707] selection:text-[#F8F7F3]">
+<body class="pt-20 font-sans antialiased bg-[#F8F7F3] text-[#1A1412] selection:bg-[#F20707] selection:text-[#F8F7F3]">
 
     <!-- Barra de progreso de lectura en Scroll -->
     <div id="scroll-progress" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-[#F20707] via-[#F2B705] to-[#F20707] z-50 transition-all duration-150" style="width: 0%;"></div>
 
     <!-- Navegación Principal -->
-    <header class="sticky top-0 z-40 bg-[#F8F7F3]/95 backdrop-blur-md border-b border-[#F2B705]/50 transition-all duration-300" id="main-header">
+    <header class="fixed top-0 left-0 right-0 z-40 bg-[#F8F7F3]/95 backdrop-blur-md border-b border-[#F2B705]/50 shadow-xs transition-all duration-300" id="main-header">
+
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <!-- Logo y Marca -->
@@ -813,7 +814,7 @@
                         <input type="checkbox" id="toggle-second-flavor" onchange="toggleSecondFlavorSelect()" class="w-5 h-5 accent-[#F20707] rounded cursor-pointer">
                     </div>
                     <div id="second-flavor-wrapper" class="hidden mt-3">
-                        <select id="second-flavor-select" onchange="updateModalPrice()" class="w-full px-3 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-sm font-medium focus:outline-none focus:border-[#F20707]">
+                        <select id="second-flavor-select" onchange="onSecondFlavorChange()" class="w-full px-3 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-sm font-medium focus:outline-none focus:border-[#F20707]">
                             <!-- Opciones llenadas por JS -->
                         </select>
                     </div>

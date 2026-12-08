@@ -419,6 +419,7 @@
             if (currentCategory === 'pizzas') {
                 grid.innerHTML = filtered.map(pizza => {
                     const imgSrc = PIZZA_IMAGES[pizza.name] || '';
+                    const safePizzaJson = JSON.stringify(pizza).replace(/'/g, '&#39;');
                     return `
                         <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-xs hover:shadow-lg transition-all flex flex-col items-center text-center justify-between gap-4">
                             <div class="w-full flex flex-col items-center">
@@ -433,7 +434,7 @@
                                 </div>
                                 <p class="text-sm text-[#1A1412]/80 leading-relaxed">${pizza.ingredients.join(', ')}</p>
                             </div>
-                            <button onclick='openPizzaCustomizer(${JSON.stringify(pizza)})' class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-2">
+                            <button onclick='openPizzaCustomizer(${safePizzaJson})' class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-2">
                                 <i class="fa-solid fa-cart-plus"></i>
                                 <span>Agregar</span>
                             </button>
@@ -501,7 +502,7 @@
                             </div>
                             <div class="w-full pt-4 border-t border-[#F2B705]/45 space-y-3">
                                 <span class="block font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(item.price)}</span>
-                                <button onclick="addSimpleItemToCart('${item.name.replace(/'/g, "\'")}', ${item.price})" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
+                                <button onclick="${item.name === 'Limonadas' ? `openLimonadaCustomizer(${item.price})` : item.name === 'Sodas Saborizadas' ? `openSodaCustomizer(${item.price})` : item.name === 'Jugos Naturales en Leche' ? `openJugoCustomizer('en Leche', ${item.price})` : item.name === 'Jugos Naturales en Agua' ? `openJugoCustomizer('en Agua', ${item.price})` : item.name === 'Gaseosa 1.5 Litros' ? `openGaseosaCustomizer('1.5 Litros', ${item.price})` : item.name === 'Gaseosa Personal / Soda / Fuze Tea' ? `openGaseosaCustomizer('Personal', ${item.price})` : item.name === 'Agua Natural / Con Gas / Mini' ? `openAguaCustomizer(${item.price})` : item.name === 'Cerveza Artesanal / Importada' ? `openCervezaCustomizer('importada', ${item.price})` : item.name === 'Cerveza en Lata' ? `openCervezaCustomizer('lata', ${item.price})` : `addSimpleItemToCart('${item.name.replace(/'/g, "\'")}', ${item.price})`}" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-plus"></i>
                                     <span>Agregar</span>
                                 </button>
@@ -512,15 +513,99 @@
             }
         }
 
-        // 7. PERSONALIZADOR DE PIZZAS Y PROMOCIONES (MODAL)
+        // 7. PERSONALIZADOR DE PIZZAS, PROMOS Y BEBIDAS (MODAL)
+        function applyModalTheme(isPizza, optionsLabel = '1. ELIGE TU OPCIÓN', notesPlaceholder = 'Ej: Sin hielo, poco dulce...') {
+            const modalBox = document.querySelector('#customizer-modal > div');
+            const headerEl = modalBox?.firstElementChild;
+            const badgeEl = document.getElementById('modal-item-badge');
+            const titleEl = document.getElementById('modal-item-title');
+            const closeBtn = headerEl?.querySelector('button');
+            const sizeLabel = document.querySelector('#modal-size-section > label');
+            const notesLabel = document.querySelector('#modal-notes')?.previousElementSibling;
+            const notesInput = document.getElementById('modal-notes');
+
+            if (sizeLabel) {
+                sizeLabel.textContent = isPizza
+                    ? '1. Elige el tamaño (Borde relleno incluido)'
+                    : optionsLabel;
+            }
+            if (notesLabel) {
+                notesLabel.textContent = isPizza
+                    ? 'Observaciones para cocina'
+                    : 'Observaciones';
+            }
+            if (notesInput) {
+                notesInput.placeholder = isPizza
+                    ? 'Ej: Bien doradita, salsa BBQ aparte...'
+                    : notesPlaceholder;
+            }
+
+            if (!headerEl || !badgeEl || !titleEl || !closeBtn) return;
+
+            headerEl.className = 'bg-[#F2B705]/25 text-[#1A1412] px-6 py-5 flex items-center justify-between border-b border-[#F2B705]/60';
+            badgeEl.className = 'font-mono text-[11px] uppercase tracking-wider text-[#F20707] font-bold';
+            titleEl.className = 'font-display font-extrabold text-2xl text-[#1A1412]';
+            closeBtn.className = 'w-9 h-9 rounded-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] flex items-center justify-center text-[#F8F7F3] transition-colors shadow-sm';
+
+        }
+
+        function renderPizzaIngredientChips() {
+            const container = document.getElementById('modal-ingredients-chips');
+            if (!container || !currentModalProduct || currentModalProduct.type !== 'pizza') return;
+
+            const isHalf = Boolean(document.getElementById('toggle-second-flavor')?.checked);
+            const secondName = isHalf ? (document.getElementById('second-flavor-select')?.value || '') : '';
+            const secondPizza = isHalf ? PIZZAS_LIST.find(p => p.name === secondName) : null;
+
+            const renderChip = (ing, halfKey) => {
+                const list = halfKey === 1
+                    ? currentModalProduct.removedIngredients
+                    : currentModalProduct.removedIngredientsSecond;
+                const isRemoved = list.includes(ing);
+                const safeIng = ing.replace(/'/g, "\\'");
+
+                return `
+                    <button type="button" onclick="toggleRemoveIngredient(this, '${safeIng}', ${halfKey})" class="px-3 py-1.5 rounded-full border-2 ${isRemoved ? 'bg-[#F20707] text-[#F8F7F3] border-[#F20707]' : 'border-[#F2B705]/60 bg-[#F8F7F3] text-[#1A1412]'} text-xs font-medium hover:border-[#F20707] transition-all">
+                        <i class="fa-solid fa-xmark text-[#F20707] mr-1 ${isRemoved ? '' : 'hidden'}"></i> Sin ${ing}
+                    </button>
+                `;
+            };
+
+            if (!isHalf || !secondPizza) {
+                container.className = 'flex flex-wrap gap-2';
+                container.innerHTML = currentModalProduct.ingredients
+                    .map(ing => renderChip(ing, 1))
+                    .join('');
+                return;
+            }
+
+            container.className = 'w-full space-y-3';
+            container.innerHTML = `
+                <div class="bg-[#F8F7F3] p-3 rounded-2xl border border-[#F2B705]/60 space-y-2">
+                    <span class="block font-mono text-[11px] font-bold uppercase text-[#F20707]">Mitad ${currentModalProduct.name}</span>
+                    <div class="flex flex-wrap gap-2">
+                        ${currentModalProduct.ingredients.map(ing => renderChip(ing, 1)).join('')}
+                    </div>
+                </div>
+                <div class="bg-[#F8F7F3] p-3 rounded-2xl border border-[#F2B705]/60 space-y-2">
+                    <span class="block font-mono text-[11px] font-bold uppercase text-[#F20707]">Mitad ${secondPizza.name}</span>
+                    <div class="flex flex-wrap gap-2">
+                        ${secondPizza.ingredients.map(ing => renderChip(ing, 2)).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
         function openPizzaCustomizer(pizza) {
+            applyModalTheme(true);
             currentModalProduct = {
                 type: 'pizza',
                 name: pizza.name,
                 ingredients: pizza.ingredients,
                 selectedSize: PIZZA_SIZES[1], // Small por defecto
                 secondFlavor: '',
-                removedIngredients: []
+                removedIngredients: [],
+                removedIngredientsSecond: []
             };
 
             document.getElementById('modal-item-badge').textContent = 'Pizza Artesanal • Borde Relleno';
@@ -551,11 +636,7 @@
             document.getElementById('second-flavor-select').innerHTML = otherPizzas.map(p => `<option value="${p.name}">Mitad ${p.name}</option>`).join('');
 
             // Chips para retirar ingredientes
-            document.getElementById('modal-ingredients-chips').innerHTML = pizza.ingredients.map(ing => `
-                <button type="button" onclick="toggleRemoveIngredient(this, '${ing}')" class="px-3 py-1.5 rounded-full border-2 border-[#F2B705]/60 bg-[#F8F7F3] text-xs font-medium text-[#1A1412] hover:border-[#F20707] transition-all">
-                    <i class="fa-solid fa-xmark text-[#F20707] mr-1 hidden"></i> Sin ${ing}
-                </button>
-            `).join('');
+            renderPizzaIngredientChips();
 
             updateModalPrice();
             const modal = document.getElementById('customizer-modal');
@@ -566,6 +647,8 @@
         function openPromoCustomizer(promoId) {
             const promo = PROMOS_LIST.find(p => p.id === promoId);
             if (!promo) return;
+
+            applyModalTheme(false, '1. ELIGE EL SABOR DE LA PIZZA', 'Ej: Sin cebolla, bien dorada...');
 
             currentModalProduct = {
                 type: 'promo',
@@ -599,6 +682,252 @@
             modal.classList.add('flex');
         }
 
+        function openLimonadaCustomizer(price = 11000) {
+            const flavors = ['Natural', 'Cerezada', 'de Coco'];
+
+            applyModalTheme(false, '1. ELIGE EL SABOR DE LA LIMONADA', 'Ej: Sin azúcar, con bastante hielo...');
+
+            currentModalProduct = {
+                type: 'limonada',
+                name: 'Limonadas',
+                basePrice: price,
+                chosenFlavor: flavors[0]
+            };
+
+            document.getElementById('modal-item-badge').textContent = 'Bebida Recién Preparada';
+            document.getElementById('modal-item-title').textContent = 'Limonadas';
+            document.getElementById('modal-item-desc').textContent = 'Natural, cerezada o de coco recién preparada.';
+
+            document.getElementById('modal-size-section').classList.remove('hidden');
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${flavors.map((fl, idx) => `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="limonada-flavor" value="${fl}" ${idx === 0 ? 'checked' : ''} onchange="currentModalProduct.chosenFlavor = this.value" class="peer hidden">
+                            <div class="p-3 rounded-2xl border-2 border-[#F2B705]/50 bg-[#F8F7F3] peer-checked:border-[#F20707] peer-checked:bg-[#F20707]/10 text-center transition-all">
+                                <span class="block font-display font-bold text-xs text-[#1A1412]">Limonada ${fl}</span>
+                            </div>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-remove-section').classList.add('hidden');
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openSodaCustomizer(price = 12000) {
+            const flavors = ['Maracuyá', 'Sandía', 'Piña'];
+
+            applyModalTheme(false, '1. ELIGE EL SABOR DE LA SODA', 'Ej: Sin hielo, poco dulce...');
+
+            currentModalProduct = {
+                type: 'soda',
+                name: 'Sodas Saborizadas',
+                basePrice: price,
+                chosenFlavor: flavors[0]
+            };
+
+            document.getElementById('modal-item-badge').textContent = 'Bebida Preparada al Momento';
+            document.getElementById('modal-item-title').textContent = 'Sodas Saborizadas';
+            document.getElementById('modal-item-desc').textContent = 'Refrescantes sodas frutales preparadas al momento.';
+
+            document.getElementById('modal-size-section').classList.remove('hidden');
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${flavors.map((fl, idx) => `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="soda-flavor" value="${fl}" ${idx === 0 ? 'checked' : ''} onchange="currentModalProduct.chosenFlavor = this.value" class="peer hidden">
+                            <div class="p-3 rounded-2xl border-2 border-[#F2B705]/50 bg-[#F8F7F3] peer-checked:border-[#F20707] peer-checked:bg-[#F20707]/10 text-center transition-all">
+                                <span class="block font-display font-bold text-xs text-[#1A1412]">Soda de ${fl}</span>
+                            </div>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-remove-section').classList.add('hidden');
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openJugoCustomizer(base, price) {
+            const flavors = ['Mango', 'Fresa', 'Mora'];
+
+            applyModalTheme(false, '1. ELIGE LA FRUTA DEL JUGO', 'Ej: Sin azúcar, con hielo...');
+
+            currentModalProduct = {
+                type: 'jugo',
+                name: `Jugos Naturales ${base}`,
+                base,
+                basePrice: price,
+                chosenFlavor: flavors[0]
+            };
+
+            document.getElementById('modal-item-badge').textContent = 'Fruta Fresca Seleccionada';
+            document.getElementById('modal-item-title').textContent = `Jugos Naturales ${base}`;
+            document.getElementById('modal-item-desc').textContent = `Elige tu fruta favorita preparada ${base.toLowerCase()}.`;
+
+            document.getElementById('modal-size-section').classList.remove('hidden');
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${flavors.map((fl, idx) => `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="jugo-flavor" value="${fl}" ${idx === 0 ? 'checked' : ''} onchange="currentModalProduct.chosenFlavor = this.value" class="peer hidden">
+                            <div class="p-3 rounded-2xl border-2 border-[#F2B705]/50 bg-[#F8F7F3] peer-checked:border-[#F20707] peer-checked:bg-[#F20707]/10 text-center transition-all">
+                                <span class="block font-display font-bold text-xs text-[#1A1412]">${fl}</span>
+                            </div>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-remove-section').classList.add('hidden');
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openGaseosaCustomizer(presentation, price) {
+            const flavors = ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'];
+            const isLarge = presentation === '1.5 Litros';
+
+            applyModalTheme(false, '1. ELIGE EL SABOR DE TU BEBIDA', 'Ej: Bien fría, con vaso...');
+
+            currentModalProduct = {
+                type: 'gaseosa',
+                name: isLarge ? 'Gaseosa 1.5 Litros' : 'Gaseosa Personal / Soda / Fuze Tea',
+                presentation,
+                basePrice: price,
+                chosenFlavor: flavors[0]
+            };
+
+            document.getElementById('modal-item-badge').textContent = isLarge ? 'Presentación Familiar 1.5L' : 'Presentación Individual';
+            document.getElementById('modal-item-title').textContent = currentModalProduct.name;
+            document.getElementById('modal-item-desc').textContent = 'Selecciona el sabor de tu bebida fría.';
+
+            document.getElementById('modal-size-section').classList.remove('hidden');
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${flavors.map((fl, idx) => `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="gaseosa-flavor" value="${fl}" ${idx === 0 ? 'checked' : ''} onchange="currentModalProduct.chosenFlavor = this.value" class="peer hidden">
+                            <div class="p-3 rounded-2xl border-2 border-[#F2B705]/50 bg-[#F8F7F3] peer-checked:border-[#F20707] peer-checked:bg-[#F20707]/10 text-center transition-all">
+                                <span class="block font-display font-bold text-xs text-[#1A1412]">${fl}</span>
+                            </div>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-remove-section').classList.add('hidden');
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openAguaCustomizer(price = 3500) {
+            const options = ['Sin Gas', 'Con Gas', 'Mini'];
+
+            applyModalTheme(false, '1. ELIGE LA PRESENTACIÓN DEL AGUA', 'Ej: Bien fría, al clima...');
+
+            currentModalProduct = {
+                type: 'agua',
+                name: 'Agua Natural / Con Gas / Mini',
+                basePrice: price,
+                chosenOption: options[0]
+            };
+
+            document.getElementById('modal-item-badge').textContent = 'Hidratación Fresca';
+            document.getElementById('modal-item-title').textContent = 'Agua Natural / Con Gas / Mini';
+            document.getElementById('modal-item-desc').textContent = 'Selecciona la presentación de agua que prefieras.';
+
+            document.getElementById('modal-size-section').classList.remove('hidden');
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    ${options.map((opt, idx) => `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="agua-option" value="${opt}" ${idx === 0 ? 'checked' : ''} onchange="currentModalProduct.chosenOption = this.value" class="peer hidden">
+                            <div class="p-3 rounded-2xl border-2 border-[#F2B705]/50 bg-[#F8F7F3] peer-checked:border-[#F20707] peer-checked:bg-[#F20707]/10 text-center transition-all">
+                                <span class="block font-display font-bold text-xs text-[#1A1412]">Agua ${opt}</span>
+                            </div>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-remove-section').classList.add('hidden');
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openCervezaCustomizer(beerType, price) {
+            const isImported = beerType === 'importada';
+            const brands = isImported ? ['Heineken', 'Corona'] : ['Águila', 'Poker', 'Club Colombia'];
+            const title = isImported ? 'Cerveza Artesanal / Importada' : 'Cerveza en Lata';
+
+            applyModalTheme(false, '1. ELIGE LA MARCA DE CERVEZA', 'Ej: Bien fría, con limón...');
+
+            currentModalProduct = {
+                type: 'cerveza',
+                beerType,
+                name: title,
+                basePrice: price,
+                chosenBrand: brands[0]
+            };
+
+            document.getElementById('modal-item-badge').textContent = isImported ? 'Importada Bien Fría' : 'Nacional en Lata';
+            document.getElementById('modal-item-title').textContent = title;
+            document.getElementById('modal-item-desc').textContent = 'Elige tu marca de cerveza preferida.';
+
+            document.getElementById('modal-size-section').classList.remove('hidden');
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full grid grid-cols-1 ${isImported ? 'sm:grid-cols-2' : 'sm:grid-cols-3'} gap-2">
+                    ${brands.map((brand, idx) => `
+                        <label class="cursor-pointer">
+                            <input type="radio" name="cerveza-brand" value="${brand}" ${idx === 0 ? 'checked' : ''} onchange="currentModalProduct.chosenBrand = this.value" class="peer hidden">
+                            <div class="p-3 rounded-2xl border-2 border-[#F2B705]/50 bg-[#F8F7F3] peer-checked:border-[#F20707] peer-checked:bg-[#F20707]/10 text-center transition-all">
+                                <span class="block font-display font-bold text-xs text-[#1A1412]">${brand}</span>
+                            </div>
+                        </label>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-remove-section').classList.add('hidden');
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
         function selectPizzaSize(sizeId) {
             currentModalProduct.selectedSize = PIZZA_SIZES.find(s => s.id === sizeId);
             updateModalPrice();
@@ -610,22 +939,36 @@
             if (checked) {
                 wrapper.classList.remove('hidden');
                 currentModalProduct.secondFlavor = document.getElementById('second-flavor-select').value;
+                currentModalProduct.removedIngredientsSecond = [];
             } else {
                 wrapper.classList.add('hidden');
                 currentModalProduct.secondFlavor = '';
+                currentModalProduct.removedIngredientsSecond = [];
             }
+            renderPizzaIngredientChips();
         }
 
-        function toggleRemoveIngredient(btn, ingredient) {
-            const idx = currentModalProduct.removedIngredients.indexOf(ingredient);
+        function onSecondFlavorChange() {
+            if (!currentModalProduct || currentModalProduct.type !== 'pizza') return;
+            currentModalProduct.secondFlavor = document.getElementById('second-flavor-select').value;
+            currentModalProduct.removedIngredientsSecond = [];
+            renderPizzaIngredientChips();
+            updateModalPrice();
+        }
+
+        function toggleRemoveIngredient(btn, ingredient, half = 1) {
+            const targetList = half === 2
+                ? currentModalProduct.removedIngredientsSecond
+                : currentModalProduct.removedIngredients;
+            const idx = targetList.indexOf(ingredient);
             const icon = btn.querySelector('i');
             if (idx === -1) {
-                currentModalProduct.removedIngredients.push(ingredient);
+                targetList.push(ingredient);
                 btn.classList.add('bg-[#F20707]', 'text-[#F8F7F3]', 'border-[#F20707]');
                 btn.classList.remove('bg-[#F8F7F3]', 'text-[#1A1412]');
                 icon.classList.remove('hidden');
             } else {
-                currentModalProduct.removedIngredients.splice(idx, 1);
+                targetList.splice(idx, 1);
                 btn.classList.remove('bg-[#F20707]', 'text-[#F8F7F3]', 'border-[#F20707]');
                 btn.classList.add('bg-[#F8F7F3]', 'text-[#1A1412]');
                 icon.classList.add('hidden');
@@ -648,29 +991,124 @@
 
         function confirmAddToCart() {
             if (!currentModalProduct) return;
-            const notes = document.getElementById('modal-notes').value.trim();
+            const notes = (document.getElementById('modal-notes')?.value || '').trim();
+            const itemId = Date.now() + Math.floor(Math.random() * 1000);
 
             if (currentModalProduct.type === 'pizza') {
-                const isHalf = document.getElementById('toggle-second-flavor').checked;
-                const secondName = isHalf ? document.getElementById('second-flavor-select').value : '';
-                const title = isHalf 
-                    ? `Pizza Mitad ${currentModalProduct.name} / Mitad ${secondName}` 
+                const sizeObj = currentModalProduct.selectedSize || PIZZA_SIZES[1];
+                const isHalf = Boolean(document.getElementById('toggle-second-flavor')?.checked);
+                const secondName = isHalf ? (document.getElementById('second-flavor-select')?.value || '') : '';
+                const title = isHalf && secondName
+                    ? `Pizza Mitad ${currentModalProduct.name} / Mitad ${secondName}`
                     : `Pizza ${currentModalProduct.name}`;
 
+                const removedFirst = currentModalProduct.removedIngredients || [];
+                const removedSecond = (isHalf && secondName)
+                    ? (currentModalProduct.removedIngredientsSecond || [])
+                    : [];
+
+                let combinedRemoved = [];
+                if (isHalf && secondName) {
+                    if (removedFirst.length) {
+                        combinedRemoved.push(`${removedFirst.join(', ')} (Mitad ${currentModalProduct.name})`);
+                    }
+                    if (removedSecond.length) {
+                        combinedRemoved.push(`${removedSecond.join(', ')} (Mitad ${secondName})`);
+                    }
+                } else {
+                    combinedRemoved = [...removedFirst];
+                }
+
                 cart.push({
-                    id: Date.now(),
+                    id: itemId,
                     title,
-                    subtitle: `${currentModalProduct.selectedSize.name} (${currentModalProduct.selectedSize.slices})`,
-                    removed: [...currentModalProduct.removedIngredients],
+                    subtitle: `${sizeObj.name} (${sizeObj.slices})`,
+                    removed: combinedRemoved,
                     notes,
-                    price: currentModalProduct.selectedSize.price,
+                    price: sizeObj.price,
                     qty: 1
                 });
-            } else {
+            } else if (currentModalProduct.type === 'limonada') {
+
+                const selectedRadio = document.querySelector('input[name="limonada-flavor"]:checked');
+                const flavor = selectedRadio ? selectedRadio.value : currentModalProduct.chosenFlavor;
                 cart.push({
-                    id: Date.now(),
+                    id: itemId,
+                    title: `Limonada ${flavor}`,
+                    subtitle: '',
+                    removed: [],
+                    notes,
+                    price: currentModalProduct.basePrice,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'soda') {
+                const selectedRadio = document.querySelector('input[name="soda-flavor"]:checked');
+                const flavor = selectedRadio ? selectedRadio.value : currentModalProduct.chosenFlavor;
+                cart.push({
+                    id: itemId,
+                    title: `Soda de ${flavor}`,
+                    subtitle: '',
+                    removed: [],
+                    notes,
+                    price: currentModalProduct.basePrice,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'jugo') {
+                const selectedRadio = document.querySelector('input[name="jugo-flavor"]:checked');
+                const flavor = selectedRadio ? selectedRadio.value : currentModalProduct.chosenFlavor;
+                cart.push({
+                    id: itemId,
+                    title: `Jugo Natural de ${flavor} ${currentModalProduct.base}`,
+                    subtitle: '',
+                    removed: [],
+                    notes,
+                    price: currentModalProduct.basePrice,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'gaseosa') {
+                const selectedRadio = document.querySelector('input[name="gaseosa-flavor"]:checked');
+                const flavor = selectedRadio ? selectedRadio.value : currentModalProduct.chosenFlavor;
+                cart.push({
+                    id: itemId,
+                    title: `${flavor} (${currentModalProduct.presentation})`,
+                    subtitle: '',
+                    removed: [],
+                    notes,
+                    price: currentModalProduct.basePrice,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'agua') {
+                const selectedRadio = document.querySelector('input[name="agua-option"]:checked');
+                const option = selectedRadio ? selectedRadio.value : currentModalProduct.chosenOption;
+                cart.push({
+                    id: itemId,
+                    title: `Agua ${option}`,
+                    subtitle: '',
+                    removed: [],
+                    notes,
+                    price: currentModalProduct.basePrice,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'cerveza') {
+                const selectedRadio = document.querySelector('input[name="cerveza-brand"]:checked');
+                const brand = selectedRadio ? selectedRadio.value : currentModalProduct.chosenBrand;
+                const presentation = currentModalProduct.beerType === 'importada' ? 'Importada' : 'Lata';
+                cart.push({
+                    id: itemId,
+                    title: `Cerveza ${brand} (${presentation})`,
+                    subtitle: '',
+                    removed: [],
+                    notes,
+                    price: currentModalProduct.basePrice,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'promo') {
+
+                const chosenPizza = document.getElementById('promo-pizza-choice')?.value || currentModalProduct.chosenPizza;
+                cart.push({
+                    id: itemId,
                     title: currentModalProduct.name,
-                    subtitle: `Sabor elegido: ${currentModalProduct.chosenPizza}`,
+                    subtitle: `Sabor elegido: ${chosenPizza}`,
                     removed: [],
                     notes,
                     price: currentModalProduct.basePrice,
@@ -678,6 +1116,7 @@
                 });
             }
 
+            currentModalProduct = null;
             closeCustomizer();
             updateCartUI();
             showToast('¡Agregado a tu pedido!');
