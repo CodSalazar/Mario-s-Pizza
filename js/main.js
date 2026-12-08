@@ -1777,11 +1777,29 @@
                         ${item.notes ? `<p class="pl-2 text-[11px] text-[#1A1412]/75 italic pt-0.5">"${item.notes}"</p>` : ''}
                     </div>
                 ` : `
-
-                    ${item.subtitle ? `<p class="font-mono text-[11px] text-[#F20707] font-bold">${item.subtitle}</p>` : ''}
-                    ${item.removed?.length ? `<p class="text-[11px] text-[#F20707]">Sin: ${item.removed.join(', ')}</p>` : ''}
-                    ${item.added?.length ? `<p class="text-[11px] text-[#1A1412] font-semibold">+ Adiciones: ${item.added.join(', ')}</p>` : ''}
-                    ${item.notes ? `<p class="text-[11px] text-[#1A1412]/75 italic">"${item.notes}"</p>` : ''}
+                    <div class="mt-2.5 pl-3 border-l-2 border-[#F2B705] space-y-2 text-xs leading-relaxed">
+                        ${item.subtitle ? `
+                            <p class="font-mono text-[11px] font-bold text-[#1A1412]/80">${item.subtitle}</p>
+                        ` : ''}
+                        ${item.removed?.length ? `
+                            <div class="space-y-0.5 pt-0.5">
+                                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#F20707]">Sin:</span>
+                                ${item.removed.map(r => `
+                                    <p class="pl-2 text-[#F20707] font-medium">• ${r}</p>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        ${item.added?.length ? `
+                            <div class="space-y-0.5 pt-0.5">
+                                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1412]">Adiciones:</span>
+                                ${item.added.map(a => {
+                                    const cleanAdd = a.replace(/^\+\s*/, '');
+                                    return `<p class="pl-2 text-[#1A1412] font-semibold">• ${cleanAdd}</p>`;
+                                }).join('')}
+                            </div>
+                        ` : ''}
+                        ${item.notes ? `<p class="pl-2 text-[11px] text-[#1A1412]/75 italic pt-0.5">"${item.notes}"</p>` : ''}
+                    </div>
                 `;
 
                 return `
