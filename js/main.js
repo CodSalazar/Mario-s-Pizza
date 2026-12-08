@@ -1610,16 +1610,18 @@
             } else if (currentModalProduct.type === 'promo') {
                 const st = currentModalProduct;
                 const pizzaTitle = (st.halfEnabled && st.secondFlavor)
-                    ? `${st.pizzaSizeLabel} (Mitad ${st.pizzaFlavor} / Mitad ${st.secondFlavor})`
-                    : `${st.pizzaSizeLabel} (${st.pizzaFlavor})`;
+                    ? `${st.pizzaSizeLabel}: Mitad ${st.pizzaFlavor} / Mitad ${st.secondFlavor}`
+                    : `${st.pizzaSizeLabel}: ${st.pizzaFlavor}`;
 
-                const drinksSummary = (st.drinks || [])
-                    .map(d => `${d.label}: ${d.choice}`)
-                    .join(' • ');
+                const includesLines = [pizzaTitle];
+                if (st.sideDish) includesLines.push(st.sideDish.name);
+                (st.drinks || []).forEach(d => includesLines.push(`${d.label}: ${d.choice}`));
 
                 const subtitleParts = [pizzaTitle];
                 if (st.sideDish) subtitleParts.push(st.sideDish.name);
-                if (drinksSummary) subtitleParts.push(drinksSummary);
+                if (st.drinks?.length) {
+                    subtitleParts.push(st.drinks.map(d => `${d.label}: ${d.choice}`).join(' • '));
+                }
 
                 const removedList = [];
                 if (st.halfEnabled && st.secondFlavor) {
@@ -1646,6 +1648,9 @@
                     id: itemId,
                     title: st.name,
                     subtitle: subtitleParts.join(' | '),
+                    promoDetail: {
+                        includes: includesLines
+                    },
                     removed: removedList,
                     added: addedList,
                     notes,
@@ -1741,7 +1746,58 @@
                         <button onclick="updateItemQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-[#F2B705]/30 hover:bg-[#F2B705] hover:text-[#1A1412] font-bold text-xs transition-colors">+</button>
                     </div>
                 </div>
-            `).join('');
+            `).join('');listEl.innerHTML = cart.map(item => {
+                const isPromo = Boolean(item.promoDetail);
+                const promoBodyHtml = isPromo ? `
+                    <div class="mt-2.5 pl-3 border-l-2 border-[#F2B705] space-y-2 text-xs leading-relaxed">
+                        <div class="space-y-0.5">
+                            <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1412]/70">Incluye:</span>
+                            ${(item.promoDetail.includes || []).map(line => `
+                                <p class="pl-2 text-[#1A1412] font-medium">${line}</p>
+                            `).join('')}
+                        </div>
+                        ${item.removed?.length ? `
+                            <div class="space-y-0.5 pt-0.5">
+                                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#F20707]">Sin ingredientes:</span>
+                                ${item.removed.map(r => `
+                                    <p class="pl-2 text-[#F20707] font-medium">• ${r}</p>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        ${item.added?.length ? `
+                            <div class="space-y-0.5 pt-0.5">
+                                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1412]">Adiciones:</span>
+                                ${item.added.map(a => `
+                                    <p class="pl-2 text-[#1A1412] font-semibold">• + ${a}</p>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        ${item.notes ? `<p class="pl-2 text-[11px] text-[#1A1412]/75 italic pt-0.5">"${item.notes}"</p>` : ''}
+                    </div>
+                ` : `
+                    ${item.subtitle ? `<p class="font-mono text-[11px] text-[#F20707] font-bold">${item.subtitle}</p>` : ''}
+                    ${item.removed?.length ? `<p class="text-[11px] text-[#F20707]">Sin: ${item.removed.join(', ')}</p>` : ''}
+                    ${item.added?.length ? `<p class="text-[11px] text-[#1A1412] font-semibold">+ Adiciones: ${item.added.join(', ')}</p>` : ''}
+                    ${item.notes ? `<p class="text-[11px] text-[#1A1412]/75 italic">"${item.notes}"</p>` : ''}
+                `;
+
+                return `
+                    <div class="bg-[#F8F7F3] p-4 rounded-2xl border-2 border-[#F2B705]/60 shadow-2xs space-y-2">
+                        <div class="flex justify-between items-start gap-3">
+                            <div class="min-w-0 flex-1">
+                                <h5 class="font-display font-bold text-sm text-[#1A1412]">${item.title}</h5>
+                                ${promoBodyHtml}
+                            </div>
+                            <span class="font-display font-extrabold text-sm text-[#F20707] shrink-0">${formatCOP(item.price * item.qty)}</span>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button onclick="updateItemQty(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-[#F2B705]/30 hover:bg-[#F20707] hover:text-[#F8F7F3] font-bold text-xs transition-colors">-</button>
+                            <span class="font-mono text-xs font-bold px-2">${item.qty}</span>
+                            <button onclick="updateItemQty(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-[#F2B705]/30 hover:bg-[#F2B705] hover:text-[#1A1412] font-bold text-xs transition-colors">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function checkoutToWhatsApp() {
