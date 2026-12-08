@@ -502,7 +502,7 @@
                             </div>
                             <div class="w-full pt-4 border-t border-[#F2B705]/45 space-y-3">
                                 <span class="block font-display font-extrabold text-2xl text-[#F20707]">${formatCOP(item.price)}</span>
-                                <button onclick="${item.name === 'Limonadas' ? `openLimonadaCustomizer(${item.price})` : item.name === 'Sodas Saborizadas' ? `openSodaCustomizer(${item.price})` : item.name === 'Jugos Naturales en Leche' ? `openJugoCustomizer('en Leche', ${item.price})` : item.name === 'Jugos Naturales en Agua' ? `openJugoCustomizer('en Agua', ${item.price})` : item.name === 'Gaseosa 1.5 Litros' ? `openGaseosaCustomizer('1.5 Litros', ${item.price})` : item.name === 'Gaseosa Personal / Soda / Fuze Tea' ? `openGaseosaCustomizer('Personal', ${item.price})` : item.name === 'Agua Natural / Con Gas / Mini' ? `openAguaCustomizer(${item.price})` : item.name === 'Cerveza Artesanal / Importada' ? `openCervezaCustomizer('importada', ${item.price})` : item.name === 'Cerveza en Lata' ? `openCervezaCustomizer('lata', ${item.price})` : `addSimpleItemToCart('${item.name.replace(/'/g, "\'")}', ${item.price})`}" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
+                                <button onclick="${item.name === 'Limonadas' ? `openLimonadaCustomizer(${item.price})` : item.name === 'Sodas Saborizadas' ? `openSodaCustomizer(${item.price})` : item.name === 'Jugos Naturales en Leche' ? `openJugoCustomizer('en Leche', ${item.price})` : item.name === 'Jugos Naturales en Agua' ? `openJugoCustomizer('en Agua', ${item.price})` : item.name === 'Gaseosa 1.5 Litros' ? `openGaseosaCustomizer('1.5 Litros', ${item.price})` : item.name === 'Gaseosa Personal / Soda / Fuze Tea' ? `openGaseosaCustomizer('Personal', ${item.price})` : item.name === 'Agua Natural / Con Gas / Mini' ? `openAguaCustomizer(${item.price})` : item.name === 'Cerveza Artesanal / Importada' ? `openCervezaCustomizer('importada', ${item.price})` : item.name === 'Cerveza en Lata' ? `openCervezaCustomizer('lata', ${item.price})` : (currentCategory === 'entradas' || currentCategory === 'pastas') ? `openDishCustomizer('${currentCategory}', '${item.name.replace(/'/g, "\\'")}', ${item.price}, '${item.desc.replace(/'/g, "\\'")}', ${JSON.stringify(item.ingredients || []).replace(/"/g, '&quot;')})` : `addSimpleItemToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})`}" class="btn-mario w-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] text-[#F8F7F3] px-4 py-3 rounded-xl font-display font-bold text-xs flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-plus"></i>
                                     <span>Agregar</span>
                                 </button>
@@ -513,7 +513,93 @@
             }
         }
 
-        // 7. PERSONALIZADOR DE PIZZAS, PROMOS Y BEBIDAS (MODAL)
+        // 7. PERSONALIZADOR DE PIZZAS, ENTRADAS, PASTAS, PROMOS Y BEBIDAS (MODAL)
+        const EXTRA_INGREDIENTS = [
+            { name: 'Doble Queso Mozzarella', price: 6500 },
+            { name: 'Peperoni', price: 6000 },
+            { name: 'Tocineta Ahumada', price: 6000 },
+            { name: 'Pollo Desmechado', price: 5500 },
+            { name: 'Champiñones', price: 5000 },
+            { name: 'Jamón Premium', price: 5000 },
+            { name: 'Maíz Tierno', price: 4000 },
+            { name: 'Jalapeño', price: 4000 },
+            { name: 'Cebolla Fresca', price: 3500 },
+            { name: 'Pimentón', price: 3500 },
+            { name: 'Tomate Fresco', price: 3500 }
+        ];
+
+        function ensureExtraIngredientsSection() {
+            const halfSection = document.getElementById('modal-half-section');
+            if (!halfSection || !halfSection.parentElement) return null;
+
+            let extraSection = document.getElementById('modal-extra-section');
+            if (!extraSection) {
+                extraSection = document.createElement('div');
+                extraSection.id = 'modal-extra-section';
+                extraSection.className = 'hidden bg-[#F2B705]/20 p-4 rounded-2xl border border-[#F2B705]';
+                extraSection.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="toggle-extra-ingredients" class="font-display font-bold text-sm text-[#1A1412] cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-circle-plus text-[#F20707]"></i>
+                            <span>¿Deseas adicionar ingredientes?</span>
+                        </label>
+                        <input type="checkbox" id="toggle-extra-ingredients" onchange="toggleExtraIngredientsBox()" class="w-5 h-5 accent-[#F20707] rounded cursor-pointer">
+                    </div>
+                    <div id="extra-ingredients-wrapper" class="hidden mt-3">
+                        <div id="modal-extra-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+                `;
+                halfSection.insertAdjacentElement('afterend', extraSection);
+            }
+            return extraSection;
+        }
+
+        function renderExtraIngredientChips() {
+            const container = document.getElementById('modal-extra-chips');
+            if (!container || !currentModalProduct) return;
+
+            const addedList = currentModalProduct.addedIngredients || [];
+            container.innerHTML = EXTRA_INGREDIENTS.map(ext => {
+                const isAdded = addedList.some(a => a.name === ext.name);
+                const safeName = ext.name.replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="toggleAddIngredient(this, '${safeName}', ${ext.price})" class="px-3 py-1.5 rounded-full border-2 ${isAdded ? 'bg-[#F20707] text-[#F8F7F3] border-[#F20707]' : 'border-[#F2B705]/60 bg-[#F8F7F3] text-[#1A1412]'} text-xs font-medium hover:border-[#F20707] transition-all">
+                        <i class="fa-solid fa-plus mr-1 ${isAdded ? 'text-[#F8F7F3]' : 'text-[#F20707]'}"></i>${ext.name} (+${formatCOP(ext.price)})
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleExtraIngredientsBox() {
+            const checked = Boolean(document.getElementById('toggle-extra-ingredients')?.checked);
+            const wrapper = document.getElementById('extra-ingredients-wrapper');
+            if (wrapper) {
+                wrapper.classList.toggle('hidden', !checked);
+            }
+            if (!checked && currentModalProduct) {
+                currentModalProduct.addedIngredients = [];
+                renderExtraIngredientChips();
+                updateModalPrice();
+            }
+        }
+
+        function toggleAddIngredient(btn, name, price) {
+            if (!currentModalProduct) return;
+            if (!Array.isArray(currentModalProduct.addedIngredients)) {
+                currentModalProduct.addedIngredients = [];
+            }
+
+            const idx = currentModalProduct.addedIngredients.findIndex(i => i.name === name);
+            if (idx === -1) {
+                currentModalProduct.addedIngredients.push({ name, price });
+            } else {
+                currentModalProduct.addedIngredients.splice(idx, 1);
+            }
+
+            renderExtraIngredientChips();
+            updateModalPrice();
+        }
+
         function applyModalTheme(isPizza, optionsLabel = '1. ELIGE TU OPCIÓN', notesPlaceholder = 'Ej: Sin hielo, poco dulce...') {
             const modalBox = document.querySelector('#customizer-modal > div');
             const headerEl = modalBox?.firstElementChild;
@@ -546,12 +632,53 @@
             badgeEl.className = 'font-mono text-[11px] uppercase tracking-wider text-[#F20707] font-bold';
             titleEl.className = 'font-display font-extrabold text-2xl text-[#1A1412]';
             closeBtn.className = 'w-9 h-9 rounded-full bg-[#F20707] hover:bg-[#F2B705] hover:text-[#1A1412] flex items-center justify-center text-[#F8F7F3] transition-colors shadow-sm';
+        }
 
+        const DISH_INGREDIENTS = {
+            'Calzone Artesanal': ['Queso mozzarella', 'Salsa pomodoro', 'Jamón', 'Champiñones'],
+            'Italianmex': ['Queso gratinado', 'Maíz tierno', 'Jalapeño', 'Salsa de la casa'],
+            'Pomodoro / Crema de Tomate': ['Salsa pomodoro', 'Albahaca', 'Orégano', 'Queso'],
+            'Pie de Arequipe': ['Arequipe', 'Masa horneada'],
+            'Minicook': ['Masa horneada', 'Glaseado'],
+            'Quesagna': ['Queso gratinado', 'Salsa base', 'Proteína'],
+            'Pasta Gratinada': ['Queso gratinado', 'Salsa base', 'Proteína'],
+            'Lasaña Artesanal': ['Queso gratinado', 'Salsa base', 'Pasta fresca'],
+            'Maicitos Especiales / Pollo y Tocineta': ['Maíz tierno', 'Pollo', 'Tocineta ahumada', 'Salchicha grill', 'Queso gratinado'],
+            'Canelones': ['Queso gratinado', 'Salsa base', 'Relleno'],
+            'Pizzagna': ['Queso gratinado', 'Salsa pomodoro', 'Pasta y masa']
+        };
+
+        function getDishIngredientsList(name, explicitIngredients) {
+            if (Array.isArray(explicitIngredients) && explicitIngredients.length > 0) {
+                return explicitIngredients;
+            }
+            if (DISH_INGREDIENTS[name] && DISH_INGREDIENTS[name].length > 0) {
+                return DISH_INGREDIENTS[name];
+            }
+            return ['Queso gratinado', 'Salsa de la casa'];
         }
 
         function renderPizzaIngredientChips() {
             const container = document.getElementById('modal-ingredients-chips');
-            if (!container || !currentModalProduct || currentModalProduct.type !== 'pizza') return;
+            if (!container || !currentModalProduct) return;
+
+            if (currentModalProduct.type === 'dish') {
+                const ingredients = currentModalProduct.ingredients || [];
+                const removedList = currentModalProduct.removedIngredients || [];
+                container.className = 'flex flex-wrap gap-2';
+                container.innerHTML = ingredients.map(ing => {
+                    const isRemoved = removedList.includes(ing);
+                    const safeIng = ing.replace(/'/g, "\\'");
+                    return `
+                        <button type="button" onclick="toggleRemoveIngredient(this, '${safeIng}', 1)" class="px-3 py-1.5 rounded-full border-2 ${isRemoved ? 'bg-[#F20707] text-[#F8F7F3] border-[#F20707]' : 'border-[#F2B705]/60 bg-[#F8F7F3] text-[#1A1412]'} text-xs font-medium hover:border-[#F20707] transition-all">
+                            <i class="fa-solid fa-xmark text-[#F20707] mr-1 ${isRemoved ? '' : 'hidden'}"></i> Sin ${ing}
+                        </button>
+                    `;
+                }).join('');
+                return;
+            }
+
+            if (currentModalProduct.type !== 'pizza') return;
 
             const isHalf = Boolean(document.getElementById('toggle-second-flavor')?.checked);
             const secondName = isHalf ? (document.getElementById('second-flavor-select')?.value || '') : '';
@@ -598,6 +725,8 @@
 
         function openPizzaCustomizer(pizza) {
             applyModalTheme(true);
+            ensureExtraIngredientsSection();
+
             currentModalProduct = {
                 type: 'pizza',
                 name: pizza.name,
@@ -605,7 +734,8 @@
                 selectedSize: PIZZA_SIZES[1], // Small por defecto
                 secondFlavor: '',
                 removedIngredients: [],
-                removedIngredientsSecond: []
+                removedIngredientsSecond: [],
+                addedIngredients: []
             };
 
             document.getElementById('modal-item-badge').textContent = 'Pizza Artesanal • Borde Relleno';
@@ -614,9 +744,17 @@
             
             document.getElementById('modal-size-section').classList.remove('hidden');
             document.getElementById('modal-half-section').classList.remove('hidden');
+            document.getElementById('modal-extra-section')?.classList.remove('hidden');
             document.getElementById('modal-remove-section').classList.remove('hidden');
+
             document.getElementById('toggle-second-flavor').checked = false;
             document.getElementById('second-flavor-wrapper').classList.add('hidden');
+
+            const extraToggle = document.getElementById('toggle-extra-ingredients');
+            if (extraToggle) extraToggle.checked = false;
+            document.getElementById('extra-ingredients-wrapper')?.classList.add('hidden');
+            renderExtraIngredientChips();
+
             document.getElementById('modal-notes').value = '';
 
             // Renderizar tamaños
@@ -644,11 +782,53 @@
             modal.classList.add('flex');
         }
 
+        function openDishCustomizer(category, name, price, desc, explicitIngredients = []) {
+            applyModalTheme(false, '1. RESUMEN DEL PLATO', 'Ej: Bien gratinado, sin salsa aparte...');
+            ensureExtraIngredientsSection();
+
+            const isPasta = category === 'pastas';
+            const ingredients = getDishIngredientsList(name, explicitIngredients);
+
+            currentModalProduct = {
+                type: 'dish',
+                category,
+                name,
+                ingredients,
+                basePrice: price,
+                removedIngredients: [],
+                addedIngredients: []
+            };
+
+            document.getElementById('modal-item-badge').textContent = isPasta ? 'Pastas, Lasañas & Maicitos' : 'Entradas & Calzone';
+            document.getElementById('modal-item-title').textContent = name;
+            document.getElementById('modal-item-desc').textContent = desc;
+
+            document.getElementById('modal-size-section').classList.add('hidden');
+            document.getElementById('modal-half-section').classList.add('hidden');
+            document.getElementById('modal-extra-section')?.classList.remove('hidden');
+            document.getElementById('modal-remove-section').classList.remove('hidden');
+
+            const extraToggle = document.getElementById('toggle-extra-ingredients');
+            if (extraToggle) extraToggle.checked = false;
+            document.getElementById('extra-ingredients-wrapper')?.classList.add('hidden');
+            renderExtraIngredientChips();
+
+            renderPizzaIngredientChips();
+
+            document.getElementById('modal-notes').value = '';
+
+            updateModalPrice();
+            const modal = document.getElementById('customizer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
         function openPromoCustomizer(promoId) {
             const promo = PROMOS_LIST.find(p => p.id === promoId);
             if (!promo) return;
 
             applyModalTheme(false, '1. ELIGE EL SABOR DE LA PIZZA', 'Ej: Sin cebolla, bien dorada...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'promo',
@@ -686,6 +866,7 @@
             const flavors = ['Natural', 'Cerezada', 'de Coco'];
 
             applyModalTheme(false, '1. ELIGE EL SABOR DE LA LIMONADA', 'Ej: Sin azúcar, con bastante hielo...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'limonada',
@@ -726,6 +907,7 @@
             const flavors = ['Maracuyá', 'Sandía', 'Piña'];
 
             applyModalTheme(false, '1. ELIGE EL SABOR DE LA SODA', 'Ej: Sin hielo, poco dulce...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'soda',
@@ -766,6 +948,7 @@
             const flavors = ['Mango', 'Fresa', 'Mora'];
 
             applyModalTheme(false, '1. ELIGE LA FRUTA DEL JUGO', 'Ej: Sin azúcar, con hielo...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'jugo',
@@ -808,6 +991,7 @@
             const isLarge = presentation === '1.5 Litros';
 
             applyModalTheme(false, '1. ELIGE EL SABOR DE TU BEBIDA', 'Ej: Bien fría, con vaso...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'gaseosa',
@@ -849,6 +1033,7 @@
             const options = ['Sin Gas', 'Con Gas', 'Mini'];
 
             applyModalTheme(false, '1. ELIGE LA PRESENTACIÓN DEL AGUA', 'Ej: Bien fría, al clima...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'agua',
@@ -891,6 +1076,7 @@
             const title = isImported ? 'Cerveza Artesanal / Importada' : 'Cerveza en Lata';
 
             applyModalTheme(false, '1. ELIGE LA MARCA DE CERVEZA', 'Ej: Bien fría, con limón...');
+            document.getElementById('modal-extra-section')?.classList.add('hidden');
 
             currentModalProduct = {
                 type: 'cerveza',
@@ -977,10 +1163,12 @@
 
         function updateModalPrice() {
             if (!currentModalProduct) return;
-            const price = currentModalProduct.type === 'pizza' 
-                ? currentModalProduct.selectedSize.price 
+            const basePrice = currentModalProduct.type === 'pizza'
+                ? currentModalProduct.selectedSize.price
                 : currentModalProduct.basePrice;
-            document.getElementById('modal-live-price').textContent = formatCOP(price);
+            const extrasPrice = (currentModalProduct.addedIngredients || [])
+                .reduce((sum, ing) => sum + (ing.price || 0), 0);
+            document.getElementById('modal-live-price').textContent = formatCOP(basePrice + extrasPrice);
         }
 
         function closeCustomizer() {
@@ -993,6 +1181,11 @@
             if (!currentModalProduct) return;
             const notes = (document.getElementById('modal-notes')?.value || '').trim();
             const itemId = Date.now() + Math.floor(Math.random() * 1000);
+            const addedList = (document.getElementById('toggle-extra-ingredients')?.checked)
+                ? (currentModalProduct.addedIngredients || [])
+                : [];
+            const extrasTotal = addedList.reduce((sum, ing) => sum + (ing.price || 0), 0);
+            const addedLabels = addedList.map(ing => `${ing.name} (+${formatCOP(ing.price)})`);
 
             if (currentModalProduct.type === 'pizza') {
                 const sizeObj = currentModalProduct.selectedSize || PIZZA_SIZES[1];
@@ -1024,12 +1217,23 @@
                     title,
                     subtitle: `${sizeObj.name} (${sizeObj.slices})`,
                     removed: combinedRemoved,
+                    added: addedLabels,
                     notes,
-                    price: sizeObj.price,
+                    price: sizeObj.price + extrasTotal,
+                    qty: 1
+                });
+            } else if (currentModalProduct.type === 'dish') {
+                cart.push({
+                    id: itemId,
+                    title: currentModalProduct.name,
+                    subtitle: '',
+                    removed: currentModalProduct.removedIngredients || [],
+                    added: addedLabels,
+                    notes,
+                    price: currentModalProduct.basePrice + extrasTotal,
                     qty: 1
                 });
             } else if (currentModalProduct.type === 'limonada') {
-
                 const selectedRadio = document.querySelector('input[name="limonada-flavor"]:checked');
                 const flavor = selectedRadio ? selectedRadio.value : currentModalProduct.chosenFlavor;
                 cart.push({
@@ -1103,7 +1307,6 @@
                     qty: 1
                 });
             } else if (currentModalProduct.type === 'promo') {
-
                 const chosenPizza = document.getElementById('promo-pizza-choice')?.value || currentModalProduct.chosenPizza;
                 cart.push({
                     id: itemId,
@@ -1191,7 +1394,8 @@
                         <div>
                             <h5 class="font-display font-bold text-sm text-[#1A1412]">${item.title}</h5>
                             ${item.subtitle ? `<p class="font-mono text-[11px] text-[#F20707] font-bold">${item.subtitle}</p>` : ''}
-                            ${item.removed.length ? `<p class="text-[11px] text-[#F20707]">Sin: ${item.removed.join(', ')}</p>` : ''}
+                            ${item.removed?.length ? `<p class="text-[11px] text-[#F20707]">Sin: ${item.removed.join(', ')}</p>` : ''}
+                            ${item.added?.length ? `<p class="text-[11px] text-[#1A1412] font-semibold">+ Adiciones: ${item.added.join(', ')}</p>` : ''}
                             ${item.notes ? `<p class="text-[11px] text-[#1A1412]/75 italic">"${item.notes}"</p>` : ''}
                         </div>
                         <span class="font-display font-extrabold text-sm text-[#1A1412]">${formatCOP(item.price * item.qty)}</span>
@@ -1251,7 +1455,8 @@
             cart.forEach((item, index) => {
                 msg += `${index + 1}. *${item.qty}x ${item.title}*\n`;
                 if (item.subtitle) msg += `   • ${item.subtitle}\n`;
-                if (item.removed.length) msg += `   • *Retirar:* ${item.removed.join(', ')}\n`;
+                if (item.removed?.length) msg += `   • *Retirar:* ${item.removed.join(', ')}\n`;
+                if (item.added?.length) msg += `   • *Adiciones:* ${item.added.join(', ')}\n`;
                 if (item.notes) msg += `   • *Nota cocina:* ${item.notes}\n`;
                 msg += `   • Subtotal: ${formatCOP(item.price * item.qty)}\n\n`;
             });
