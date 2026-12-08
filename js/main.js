@@ -1753,28 +1753,31 @@
                         <div class="space-y-0.5">
                             <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1412]/70">Incluye:</span>
                             ${(item.promoDetail.includes || []).map(line => `
-                                <p class="pl-2 text-[#1A1412] font-medium">${line}</p>
+                                <p class="pl-2 text-[#1A1412] font-medium">• ${line}</p>
                             `).join('')}
                         </div>
                         ${item.removed?.length ? `
                             <div class="space-y-0.5 pt-0.5">
-                                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#F20707]">Sin ingredientes:</span>
+                                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#F20707]">Sin:</span>
                                 ${item.removed.map(r => `
                                     <p class="pl-2 text-[#F20707] font-medium">• ${r}</p>
                                 `).join('')}
                             </div>
                         ` : ''}
+
                         ${item.added?.length ? `
                             <div class="space-y-0.5 pt-0.5">
                                 <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-[#1A1412]">Adiciones:</span>
-                                ${item.added.map(a => `
-                                    <p class="pl-2 text-[#1A1412] font-semibold">• + ${a}</p>
-                                `).join('')}
+                                ${item.added.map(a => {
+                                    const cleanAdd = a.replace(/^\+\s*/, '');
+                                    return `<p class="pl-2 text-[#1A1412] font-semibold">• ${cleanAdd}</p>`;
+                                }).join('')}
                             </div>
                         ` : ''}
                         ${item.notes ? `<p class="pl-2 text-[11px] text-[#1A1412]/75 italic pt-0.5">"${item.notes}"</p>` : ''}
                     </div>
                 ` : `
+
                     ${item.subtitle ? `<p class="font-mono text-[11px] text-[#F20707] font-bold">${item.subtitle}</p>` : ''}
                     ${item.removed?.length ? `<p class="text-[11px] text-[#F20707]">Sin: ${item.removed.join(', ')}</p>` : ''}
                     ${item.added?.length ? `<p class="text-[11px] text-[#1A1412] font-semibold">+ Adiciones: ${item.added.join(', ')}</p>` : ''}
