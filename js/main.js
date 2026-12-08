@@ -823,37 +823,325 @@
             modal.classList.add('flex');
         }
 
+        const PROMO_CONFIGS = {
+            'promo-1': {
+                pizzaSizeLabel: 'Pizza Small (25 cm)',
+                drinks: [
+                    { label: 'Gaseosa Personal 1', options: ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'] },
+                    { label: 'Gaseosa Personal 2', options: ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'] }
+                ],
+                sideDish: null
+            },
+            'promo-2': {
+                pizzaSizeLabel: 'Pizza Grande (45 cm)',
+                drinks: [
+                    { label: 'Gaseosa 1.5 Litros', options: ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'] }
+                ],
+                sideDish: null
+            },
+            'promo-3': {
+                pizzaSizeLabel: 'Pizza Medium (35 cm)',
+                drinks: [
+                    { label: 'Gaseosa Personal 1', options: ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'] },
+                    { label: 'Gaseosa Personal 2', options: ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'] }
+                ],
+                sideDish: {
+                    name: 'Pasta Gratinada',
+                    ingredients: getDishIngredientsList('Pasta Gratinada')
+                }
+            },
+            'promo-4': {
+                pizzaSizeLabel: 'Pizza Mega Grande (50 cm)',
+                drinks: [
+                    { label: 'Gaseosa 1.5 Litros', options: ['Coca-Cola', 'Premio', 'Fanta Naranja', 'Sprite', 'Soda', 'Fuze Tea'] }
+                ],
+                sideDish: {
+                    name: 'Maicitos con pollo y tocineta',
+                    ingredients: getDishIngredientsList('Maicitos Especiales / Pollo y Tocineta')
+                }
+            }
+        };
+
+        function getPromoState(promoId) {
+            const cfg = PROMO_CONFIGS[promoId] || PROMO_CONFIGS['promo-1'];
+            const firstPizza = PIZZAS_LIST[0];
+            const secondCandidate = PIZZAS_LIST.find(p => p.name !== firstPizza.name) || firstPizza;
+
+            return {
+                type: 'promo',
+                promoId,
+                name: PROMOS_LIST.find(p => p.id === promoId)?.name || 'Promoción',
+                basePrice: PROMOS_LIST.find(p => p.id === promoId)?.price || 0,
+                pizzaSizeLabel: cfg.pizzaSizeLabel,
+                pizzaFlavor: firstPizza.name,
+                halfEnabled: false,
+                secondFlavor: secondCandidate.name,
+                pizzaRemoved: [],
+                pizzaRemovedSecond: [],
+                pizzaAdded: [],
+                pizzaExtraOpen: false,
+                drinks: cfg.drinks.map(d => ({
+                    label: d.label,
+                    options: d.options,
+                    choice: d.options[0]
+                })),
+                sideDish: cfg.sideDish ? {
+                    name: cfg.sideDish.name,
+                    ingredients: cfg.sideDish.ingredients,
+                    removed: [],
+                    added: [],
+                    extraOpen: false
+                } : null
+            };
+        }
+
+        function renderPromoExtraChipsHtml(selectedList, scopeKey) {
+            return EXTRA_INGREDIENTS.map(ext => {
+                const isAdded = (selectedList || []).some(a => a.name === ext.name);
+                const safeName = ext.name.replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="togglePromoAddIngredient('${scopeKey}', '${safeName}', ${ext.price})" class="px-3 py-1.5 rounded-full border-2 ${isAdded ? 'bg-[#F20707] text-[#F8F7F3] border-[#F20707]' : 'border-[#F2B705]/60 bg-[#F8F7F3] text-[#1A1412]'} text-xs font-medium hover:border-[#F20707] transition-all">
+                        <i class="fa-solid fa-plus mr-1 ${isAdded ? 'text-[#F8F7F3]' : 'text-[#F20707]'}"></i>${ext.name} (+${formatCOP(ext.price)})
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPromoRemoveChipsHtml(ingredients, removedList, scopeKey) {
+            return (ingredients || []).map(ing => {
+                const isRemoved = (removedList || []).includes(ing);
+                const safeIng = ing.replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="togglePromoRemoveIngredient('${scopeKey}', '${safeIng}')" class="px-3 py-1.5 rounded-full border-2 ${isRemoved ? 'bg-[#F20707] text-[#F8F7F3] border-[#F20707]' : 'border-[#F2B705]/60 bg-[#F8F7F3] text-[#1A1412]'} text-xs font-medium hover:border-[#F20707] transition-all">
+                        <i class="fa-solid fa-xmark text-[#F20707] mr-1 ${isRemoved ? '' : 'hidden'}"></i> Sin ${ing}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderPromoCustomizerBody() {
+            const state = currentModalProduct;
+            if (!state || state.type !== 'promo') return;
+
+            const primaryPizza = PIZZAS_LIST.find(p => p.name === state.pizzaFlavor) || PIZZAS_LIST[0];
+            const secondCandidates = PIZZAS_LIST.filter(p => p.name !== primaryPizza.name);
+            const secondPizza = state.halfEnabled
+                ? (PIZZAS_LIST.find(p => p.name === state.secondFlavor) || secondCandidates[0])
+                : null;
+
+            const pizzaRemoveHtml = (state.halfEnabled && secondPizza)
+                ? `
+                    <div class="w-full space-y-2.5">
+                        <div class="bg-[#F8F7F3] p-3 rounded-2xl border border-[#F2B705]/60 space-y-2">
+                            <span class="block font-mono text-[11px] font-bold uppercase text-[#F20707]">Mitad ${primaryPizza.name}</span>
+                            <div class="flex flex-wrap gap-2">${renderPromoRemoveChipsHtml(primaryPizza.ingredients, state.pizzaRemoved, 'pizza1')}</div>
+                        </div>
+                        <div class="bg-[#F8F7F3] p-3 rounded-2xl border border-[#F2B705]/60 space-y-2">
+                            <span class="block font-mono text-[11px] font-bold uppercase text-[#F20707]">Mitad ${secondPizza.name}</span>
+                            <div class="flex flex-wrap gap-2">${renderPromoRemoveChipsHtml(secondPizza.ingredients, state.pizzaRemovedSecond, 'pizza2')}</div>
+                        </div>
+                    </div>
+                `
+                : `<div class="flex flex-wrap gap-2">${renderPromoRemoveChipsHtml(primaryPizza.ingredients, state.pizzaRemoved, 'pizza1')}</div>`;
+
+            const drinksHtml = state.drinks.map((dr, idx) => `
+                <div class="bg-[#F8F7F3] p-3 rounded-2xl border border-[#F2B705]/60 space-y-1.5">
+                    <label class="block font-mono text-[11px] font-bold uppercase text-[#1A1412]">${dr.label}</label>
+                    <select onchange="onPromoDrinkChange(${idx}, this.value)" class="w-full px-3 py-2 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-xs font-bold text-[#1A1412] focus:outline-none focus:border-[#F20707]">
+                        ${dr.options.map(opt => `<option value="${opt}" ${opt === dr.choice ? 'selected' : ''}>${opt}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+
+            const sideDishHtml = state.sideDish ? `
+                <div class="bg-[#F8F7F3] p-4 rounded-2xl border-2 border-[#F2B705]/70 space-y-3">
+                    <div class="flex items-center justify-between gap-2 border-b border-[#F2B705]/40 pb-2">
+                        <span class="font-display font-extrabold text-sm text-[#1A1412]">${state.sideDish.name}</span>
+                        <span class="font-mono text-[10px] uppercase font-bold text-[#F20707]">Incluido en el combo</span>
+                    </div>
+
+                    <div class="bg-[#F2B705]/20 p-3.5 rounded-2xl border border-[#F2B705]">
+                        <div class="flex items-center justify-between gap-2">
+                            <label for="promo-side-extra-toggle" class="font-display font-bold text-xs text-[#1A1412] cursor-pointer flex items-center gap-2">
+                                <i class="fa-solid fa-circle-plus text-[#F20707]"></i>
+                                <span>¿Deseas adicionar ingredientes a ${state.sideDish.name}?</span>
+                            </label>
+                            <input type="checkbox" id="promo-side-extra-toggle" ${state.sideDish.extraOpen ? 'checked' : ''} onchange="togglePromoExtraBox('side', this.checked)" class="w-4 h-4 accent-[#F20707] rounded cursor-pointer">
+                        </div>
+                        <div id="promo-side-extra-wrap" class="${state.sideDish.extraOpen ? '' : 'hidden'} mt-3">
+                            <div class="flex flex-wrap gap-2">${renderPromoExtraChipsHtml(state.sideDish.added, 'side')}</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-2">¿Deseas retirar algún ingrediente?</label>
+                        <div class="flex flex-wrap gap-2">${renderPromoRemoveChipsHtml(state.sideDish.ingredients, state.sideDish.removed, 'side')}</div>
+                    </div>
+                </div>
+            ` : '';
+
+            document.getElementById('modal-sizes-grid').innerHTML = `
+                <div class="col-span-full space-y-4">
+                    <!-- Bloque Pizza del Combo (Tamaño ya fijado en la promo) -->
+                    <div class="bg-[#F8F7F3] p-4 rounded-2xl border-2 border-[#F2B705]/70 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#F2B705]/40 pb-2">
+                            <span class="font-display font-extrabold text-sm text-[#1A1412]">Sabor de Pizza</span>
+                            <span class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#F2B705]/30 text-[#1A1412]">${state.pizzaSizeLabel}</span>
+                        </div>
+
+                        <div>
+                            <label class="block font-mono text-[11px] font-bold uppercase text-[#1A1412]/80 mb-1">1er sabor:</label>
+                            <select onchange="onPromoPizzaFlavorChange(this.value)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-sm font-bold text-[#1A1412] focus:outline-none focus:border-[#F20707]">
+                                ${PIZZAS_LIST.map(p => `<option value="${p.name}" ${p.name === primaryPizza.name ? 'selected' : ''}>${p.name} (${p.ingredients.slice(0,3).join(', ')})</option>`).join('')}
+                            </select>
+                        </div>
+
+                        <div class="bg-[#F2B705]/20 p-3.5 rounded-2xl border border-[#F2B705]">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="promo-half-toggle" class="font-display font-bold text-xs text-[#1A1412] cursor-pointer flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-half-stroke text-[#F20707]"></i>
+                                    <span>¿Combinar con un 2do sabor? (Mitad y Mitad)</span>
+                                </label>
+                                <input type="checkbox" id="promo-half-toggle" ${state.halfEnabled ? 'checked' : ''} onchange="onPromoHalfToggle(this.checked)" class="w-4 h-4 accent-[#F20707] rounded cursor-pointer">
+                            </div>
+                            <div class="${state.halfEnabled ? '' : 'hidden'} mt-2.5">
+                                <select onchange="onPromoSecondFlavorChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-xs font-bold text-[#1A1412] focus:outline-none focus:border-[#F20707]">
+                                    ${secondCandidates.map(p => `<option value="${p.name}" ${p.name === (secondPizza?.name || '') ? 'selected' : ''}>Mitad ${p.name}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#F2B705]/20 p-3.5 rounded-2xl border border-[#F2B705]">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="promo-pizza-extra-toggle" class="font-display font-bold text-xs text-[#1A1412] cursor-pointer flex items-center gap-2">
+                                    <i class="fa-solid fa-circle-plus text-[#F20707]"></i>
+                                    <span>¿Deseas adicionar ingredientes?</span>
+                                </label>
+                                <input type="checkbox" id="promo-pizza-extra-toggle" ${state.pizzaExtraOpen ? 'checked' : ''} onchange="togglePromoExtraBox('pizza', this.checked)" class="w-4 h-4 accent-[#F20707] rounded cursor-pointer">
+                            </div>
+                            <div id="promo-pizza-extra-wrap" class="${state.pizzaExtraOpen ? '' : 'hidden'} mt-3">
+                                <div class="flex flex-wrap gap-2">${renderPromoExtraChipsHtml(state.pizzaAdded, 'pizza')}</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-display font-bold text-xs uppercase text-[#1A1412] mb-2">¿Deseas retirar algún ingrediente?</label>
+                            ${pizzaRemoveHtml}
+                        </div>
+                    </div>
+
+                    ${sideDishHtml}
+
+                    <!-- Bebidas del Combo -->
+                    <div class="space-y-2.5">
+                        <label class="block font-display font-bold text-xs uppercase text-[#1A1412]">Elige el sabor o marca de tus bebidas</label>
+                        <div class="grid grid-cols-1 ${state.drinks.length > 1 ? 'sm:grid-cols-2' : ''} gap-2.5">
+                            ${drinksHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function onPromoPizzaFlavorChange(newFlavor) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            currentModalProduct.pizzaFlavor = newFlavor;
+            currentModalProduct.pizzaRemoved = [];
+            const candidates = PIZZAS_LIST.filter(p => p.name !== newFlavor);
+            if (!candidates.some(p => p.name === currentModalProduct.secondFlavor)) {
+                currentModalProduct.secondFlavor = candidates[0]?.name || '';
+                currentModalProduct.pizzaRemovedSecond = [];
+            }
+            renderPromoCustomizerBody();
+        }
+
+        function onPromoHalfToggle(checked) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            currentModalProduct.halfEnabled = Boolean(checked);
+            const candidates = PIZZAS_LIST.filter(p => p.name !== currentModalProduct.pizzaFlavor);
+            if (currentModalProduct.halfEnabled && !candidates.some(p => p.name === currentModalProduct.secondFlavor)) {
+                currentModalProduct.secondFlavor = candidates[0]?.name || '';
+            }
+            currentModalProduct.pizzaRemovedSecond = [];
+            renderPromoCustomizerBody();
+        }
+
+        function onPromoSecondFlavorChange(newSecond) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            currentModalProduct.secondFlavor = newSecond;
+            currentModalProduct.pizzaRemovedSecond = [];
+            renderPromoCustomizerBody();
+        }
+
+        function togglePromoExtraBox(target, checked) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            if (target === 'pizza') {
+                currentModalProduct.pizzaExtraOpen = Boolean(checked);
+                if (!checked) currentModalProduct.pizzaAdded = [];
+            } else if (target === 'side' && currentModalProduct.sideDish) {
+                currentModalProduct.sideDish.extraOpen = Boolean(checked);
+                if (!checked) currentModalProduct.sideDish.added = [];
+            }
+            renderPromoCustomizerBody();
+            updateModalPrice();
+        }
+
+        function togglePromoAddIngredient(scopeKey, name, price) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            const list = scopeKey === 'side'
+                ? currentModalProduct.sideDish?.added
+                : currentModalProduct.pizzaAdded;
+            if (!Array.isArray(list)) return;
+
+            const idx = list.findIndex(i => i.name === name);
+            if (idx === -1) {
+                list.push({ name, price });
+            } else {
+                list.splice(idx, 1);
+            }
+            renderPromoCustomizerBody();
+            updateModalPrice();
+        }
+
+        function togglePromoRemoveIngredient(scopeKey, ingredient) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            let list = null;
+            if (scopeKey === 'pizza1') list = currentModalProduct.pizzaRemoved;
+            else if (scopeKey === 'pizza2') list = currentModalProduct.pizzaRemovedSecond;
+            else if (scopeKey === 'side') list = currentModalProduct.sideDish?.removed;
+            if (!Array.isArray(list)) return;
+
+            const idx = list.indexOf(ingredient);
+            if (idx === -1) list.push(ingredient);
+            else list.splice(idx, 1);
+            renderPromoCustomizerBody();
+        }
+
+        function onPromoDrinkChange(drinkIdx, value) {
+            if (!currentModalProduct || currentModalProduct.type !== 'promo') return;
+            if (currentModalProduct.drinks[drinkIdx]) {
+                currentModalProduct.drinks[drinkIdx].choice = value;
+            }
+        }
+
         function openPromoCustomizer(promoId) {
             const promo = PROMOS_LIST.find(p => p.id === promoId);
             if (!promo) return;
 
-            applyModalTheme(false, '1. ELIGE EL SABOR DE LA PIZZA', 'Ej: Sin cebolla, bien dorada...');
+            applyModalTheme(false, '1. PERSONALIZA TU COMBO', 'Ej: Sin cebolla en una mitad, bien dorada...');
+            document.getElementById('modal-half-section')?.classList.add('hidden');
             document.getElementById('modal-extra-section')?.classList.add('hidden');
+            document.getElementById('modal-remove-section')?.classList.add('hidden');
 
-            currentModalProduct = {
-                type: 'promo',
-                name: promo.name,
-                basePrice: promo.price,
-                chosenPizza: PIZZAS_LIST[0].name,
-                removedIngredients: []
-            };
+            currentModalProduct = getPromoState(promoId);
 
             document.getElementById('modal-item-badge').textContent = 'Promoción Especial';
             document.getElementById('modal-item-title').textContent = promo.name;
             document.getElementById('modal-item-desc').textContent = promo.desc;
 
-            // Reutilizamos el bloque de tamaños para elegir el sabor de la pizza del combo
             document.getElementById('modal-size-section').classList.remove('hidden');
-            document.getElementById('modal-sizes-grid').innerHTML = `
-                <div class="col-span-full">
-                    <label class="block font-mono text-xs text-[#1A1412] mb-1">Selecciona el sabor de la pizza incluida:</label>
-                    <select id="promo-pizza-choice" onchange="currentModalProduct.chosenPizza = this.value" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F8F7F3] border-2 border-[#F2B705] text-sm font-bold">
-                        ${PIZZAS_LIST.map(p => `<option value="${p.name}">${p.name} (${p.ingredients.slice(0,3).join(', ')})</option>`).join('')}
-                    </select>
-                </div>
-            `;
-            document.getElementById('modal-half-section').classList.add('hidden');
-            document.getElementById('modal-remove-section').classList.add('hidden');
+            renderPromoCustomizerBody();
+
             document.getElementById('modal-notes').value = '';
 
             updateModalPrice();
@@ -1161,13 +1449,26 @@
             }
         }
 
+        function getPromoExtrasTotal(promoState) {
+            if (!promoState || promoState.type !== 'promo') return 0;
+            const pizzaExtras = promoState.pizzaExtraOpen
+                ? (promoState.pizzaAdded || []).reduce((s, i) => s + (i.price || 0), 0)
+                : 0;
+            const sideExtras = (promoState.sideDish && promoState.sideDish.extraOpen)
+                ? (promoState.sideDish.added || []).reduce((s, i) => s + (i.price || 0), 0)
+                : 0;
+            return pizzaExtras + sideExtras;
+        }
+
         function updateModalPrice() {
             if (!currentModalProduct) return;
             const basePrice = currentModalProduct.type === 'pizza'
                 ? currentModalProduct.selectedSize.price
                 : currentModalProduct.basePrice;
-            const extrasPrice = (currentModalProduct.addedIngredients || [])
-                .reduce((sum, ing) => sum + (ing.price || 0), 0);
+            const extrasPrice = currentModalProduct.type === 'promo'
+                ? getPromoExtrasTotal(currentModalProduct)
+                : (currentModalProduct.addedIngredients || [])
+                    .reduce((sum, ing) => sum + (ing.price || 0), 0);
             document.getElementById('modal-live-price').textContent = formatCOP(basePrice + extrasPrice);
         }
 
@@ -1307,14 +1608,48 @@
                     qty: 1
                 });
             } else if (currentModalProduct.type === 'promo') {
-                const chosenPizza = document.getElementById('promo-pizza-choice')?.value || currentModalProduct.chosenPizza;
+                const st = currentModalProduct;
+                const pizzaTitle = (st.halfEnabled && st.secondFlavor)
+                    ? `${st.pizzaSizeLabel} (Mitad ${st.pizzaFlavor} / Mitad ${st.secondFlavor})`
+                    : `${st.pizzaSizeLabel} (${st.pizzaFlavor})`;
+
+                const drinksSummary = (st.drinks || [])
+                    .map(d => `${d.label}: ${d.choice}`)
+                    .join(' • ');
+
+                const subtitleParts = [pizzaTitle];
+                if (st.sideDish) subtitleParts.push(st.sideDish.name);
+                if (drinksSummary) subtitleParts.push(drinksSummary);
+
+                const removedList = [];
+                if (st.halfEnabled && st.secondFlavor) {
+                    if (st.pizzaRemoved?.length) removedList.push(`${st.pizzaRemoved.join(', ')} (Mitad ${st.pizzaFlavor})`);
+                    if (st.pizzaRemovedSecond?.length) removedList.push(`${st.pizzaRemovedSecond.join(', ')} (Mitad ${st.secondFlavor})`);
+                } else if (st.pizzaRemoved?.length) {
+                    removedList.push(`${st.pizzaRemoved.join(', ')} (${st.pizzaFlavor})`);
+                }
+                if (st.sideDish?.removed?.length) {
+                    removedList.push(`${st.sideDish.removed.join(', ')} (${st.sideDish.name})`);
+                }
+
+                const addedList = [];
+                if (st.pizzaExtraOpen && st.pizzaAdded?.length) {
+                    addedList.push(...st.pizzaAdded.map(a => `${a.name} (+${formatCOP(a.price)}) en Pizza`));
+                }
+                if (st.sideDish?.extraOpen && st.sideDish.added?.length) {
+                    addedList.push(...st.sideDish.added.map(a => `${a.name} (+${formatCOP(a.price)}) en ${st.sideDish.name}`));
+                }
+
+                const extrasTotal = getPromoExtrasTotal(st);
+
                 cart.push({
                     id: itemId,
-                    title: currentModalProduct.name,
-                    subtitle: `Sabor elegido: ${chosenPizza}`,
-                    removed: [],
+                    title: st.name,
+                    subtitle: subtitleParts.join(' | '),
+                    removed: removedList,
+                    added: addedList,
                     notes,
-                    price: currentModalProduct.basePrice,
+                    price: st.basePrice + extrasTotal,
                     qty: 1
                 });
             }
