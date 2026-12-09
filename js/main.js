@@ -154,6 +154,18 @@
 
         // 2. ESTADO GLOBAL DE LA APLICACIÓN
         let cart = [];
+try {
+    const savedCart = localStorage.getItem('marios_pizza_cart');
+    if (savedCart) cart = JSON.parse(savedCart) || [];
+} catch (e) {
+    cart = [];
+}
+
+function saveCartToStorage() {
+    try {
+        localStorage.setItem('marios_pizza_cart', JSON.stringify(cart));
+    } catch (e) {}
+}
         let currentCategory = 'pizzas';
         let heroIndex = 0;
         let currentModalProduct = null;
@@ -185,27 +197,18 @@
             }
         ];
 
-        // 4. NAVEGACIÓN MULTIPÁGINA FLUIDA
+        // 4. NAVEGACIÓN MULTIPÁGINA (REDIRECCIÓN ENTRE ARCHIVOS .HTML)
+        const PAGE_ROUTES = {
+            inicio: 'index.html',
+            menu: 'menu.html',
+            nosotros: 'nosotros.html',
+            reservas: 'reservas.html',
+            contacto: 'contacto.html'
+        };
+
         function navigateTo(pageId) {
-            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
-            const target = document.getElementById(`page-${pageId}`);
-            if (target) {
-                target.classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-
-            // Actualizar estado activo en navbar
-            document.querySelectorAll('.nav-link').forEach(btn => {
-                if (btn.dataset.nav === pageId) {
-                    btn.classList.add('bg-[#F20707]', 'text-[#F8F7F3]', 'shadow-sm');
-                    btn.classList.remove('text-[#1A1412]', 'hover:bg-[#F2B705]/35');
-                } else {
-                    btn.classList.remove('bg-[#F20707]', 'text-[#F8F7F3]', 'shadow-sm');
-                    btn.classList.add('text-[#1A1412]', 'hover:bg-[#F2B705]/35');
-                }
-            });
-
-            triggerRevealAnimations();
+            const targetFile = PAGE_ROUTES[pageId] || 'index.html';
+            window.location.href = targetFile;
         }
 
         function toggleMobileMenu() {
@@ -229,6 +232,7 @@
         }
 
         function startContinuousHeroSpin() {
+            if (!document.getElementById('hero-pizza-img')) return;
             function step() {
                 if (!isHeroBurstSpinning) {
                     // ~4.8° por segundo a 60fps (equivalente a una vuelta suave cada ~75s)
@@ -304,6 +308,7 @@
 
         function renderPromotions() {
             const grid = document.getElementById('promos-grid');
+            if (!grid) return;
             grid.innerHTML = PROMOS_LIST.map((promo, idx) => `
                 <div class="bg-[#F8F7F3] rounded-3xl p-6 border-2 border-[#F2B705]/50 shadow-sm hover:shadow-xl transition-all flex flex-col items-center text-center justify-between gap-4 group reveal">
                     <div class="w-full flex flex-col items-center">
@@ -399,6 +404,7 @@
 
         function renderMenuGrid() {
             const grid = document.getElementById('menu-items-grid');
+            if (!grid) return;
             const query = (document.getElementById('menu-search')?.value || '').toLowerCase().trim();
             const filtered = getFilteredItemsByCategory(currentCategory, query);
 
@@ -1710,6 +1716,7 @@
         }
 
         function updateCartUI() {
+            saveCartToStorage();
             const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
             const totalPrice = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
 
@@ -2317,6 +2324,7 @@
         // 10. FAQ ACORDEÓN, TOAST Y ANIMACIONES DE SCROLL
         function renderFaqs() {
             const container = document.getElementById('faq-container');
+            if (!container) return;
             container.innerHTML = FAQS.map((item, idx) => `
                 <div class="bg-[#F8F7F3] rounded-2xl border-2 border-[#F2B705]/50 overflow-hidden">
                     <button onclick="toggleFaq(${idx})" class="w-full px-6 py-4 text-left flex items-center justify-between font-display font-bold text-[#1A1412] text-sm sm:text-base hover:bg-[#F2B705]/20 transition-colors">
@@ -2373,7 +2381,7 @@
         // INICIALIZACIÓN AL CARGAR LA PÁGINA
         window.onload = function() {
             // Precargar imágenes del Hero para que el giro sea instantáneo
-            HERO_SLIDES.forEach(slide => {
+            if (document.getElementById('hero-pizza-img')) HERO_SLIDES.forEach(slide => {
                 const preloadImg = new Image();
                 preloadImg.src = slide.imgSrc;
             });
